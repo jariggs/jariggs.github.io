@@ -1,0 +1,7 @@
+pandas>=2.0          # data loading, datetime handling, resampling
+numpy>=1.24          # numerical support
+matplotlib>=3.7      # all plotting (scatterplots, line charts)
+seaborn>=0.13        # statistical plot styling / heatmaps
+statsmodels>=0.14    # seasonal decomposition (seasonal_decompose, STL), ACF/PACF, ARIMA
+scipy>=1.10          # statistical tests used by statsmodels
+python-docx>=1.1     # optional: write results/code into Word documents from Python
