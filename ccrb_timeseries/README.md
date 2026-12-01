@@ -17,6 +17,7 @@ python step4_holiday_analysis.py observed   # same, observed dates (for Step 5)
 python step5_actual_vs_observed.py          # actual vs. observed comparison (Fig. 5)
 python step6_holiday_markers.py             # model-ready holiday indicators
 python step7_exploratory_plots.py           # trend, seasonality, cycles, anomalies, shifts (Figs. 6-8)
+python step8_acf_pacf.py                    # drop incomplete months; ACF/PACF (Fig. 9)
 ```
 
 ## Project decisions
@@ -27,3 +28,4 @@ python step7_exploratory_plots.py           # trend, seasonality, cycles, anomal
 | 2 | Remove records dated before 1 January 2000 (207 rows). | Too sparse before 2000. |
 | 3 | From Step 3 on, use only the Incident Date field. | Analysis is at the daily level. |
 | 4 | **Mark holidays on their actual calendar date, never the observed weekday, for all modelling.** Use `data/holiday_markers.csv`. | Step 5: effects follow the actual date (New Year's Day +126% on the actual weekend date vs. -19% on the observed weekday). Observed dates would dilute the real effects. |
+| 5 | **Drop September-October 2026; the modelling series ends 31 August 2026** (`data/daily_series_model.csv`). | Complaints for recent incidents are still being filed: Oct 2026 averages 3.6/day vs. 8.2 in Oct 2025. |

@@ -1,0 +1,5 @@
+series,adf_stat,adf_p,kpss_stat,kpss_p,stationary
+As-is,-4.5510,0.0002,5.9594,0.0100,False
+First difference (lag 1),-24.6778,0.0000,0.0021,0.1000,True
+Weekly difference (lag 7),-21.6700,0.0000,0.0242,0.1000,True
+Weekly + first difference,-33.6469,0.0000,0.0129,0.1000,True
