@@ -55,3 +55,13 @@ New Year's Eve and the day after Thanksgiving. Daily negative binomial models (w
 holiday terms) for both received date (intake) and incident date, an event study of days −7 to +7, a
 holiday-week displacement check, Mann-Whitney U tests and likelihood-ratio tests. Results are written to
 `output/holidays_<start>_<end>/` (`holiday_results.txt` has everything in one place).
+
+## Trend model (Jul 2020 – Jun 2025, excluding 2023)
+```bash
+python trend_model.py data/ccrb_complaints.csv
+```
+Negative binomial models of hourly complaints received, controlling for hour of week (168 levels), holidays
+(closure day, closure × business hours, adjacent business days, informal holidays) and, optionally, yearly
+seasonality. Compares trend forms (none, linear, step, step + linear, separate slopes per segment, B-spline)
+by AIC/BIC, likelihood-ratio tests, day-clustered standard errors and an out-of-sample test on Jan–Jun 2025.
+Results: `output/trend_model/trend_model_results.txt`. Runtime is several minutes and peaks at about 2 GB of memory.
