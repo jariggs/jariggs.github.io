@@ -7,7 +7,8 @@ and event terms, and compare the Poisson and negative binomial models.
 Input : data/daily_series_model.csv  (Step 8: 01/01/2000-08/31/2026)
         data/holiday_markers.csv     (Step 6: actual-date holidays)
         data/change_points.csv       (Step 7: level segments)
-Output: data/count_model_effects.csv         (rate ratios, both models)
+Output: data/count_model_design.csv          (predictor table, reused in Step 13)
+        data/count_model_effects.csv         (rate ratios, both models)
         data/count_model_fit_comparison.csv
         fig17_count_model_fit.png            (fit comparison)
         fig18_count_model_effects.png        (what drives the counts)
@@ -122,6 +123,7 @@ X["event: anti-war protest 15 Feb 2003"] = (idx == "2003-02-15").astype(float)
 X["event: RNC 31 Aug 2004"] = (idx == "2004-08-31").astype(float)
 
 X = sm.add_constant(X)
+X.to_csv("data/count_model_design.csv", float_format="%.6f")   # reused in Step 13
 print(f"Days: {len(y):,}   predictors: {X.shape[1]}")
 
 # ---------------------------------------------------------------------------

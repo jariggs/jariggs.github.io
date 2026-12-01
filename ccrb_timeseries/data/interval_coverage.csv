@@ -1,0 +1,9 @@
+model,level,sample,coverage,mean_width,below,above
+poisson,0.8000,in-sample,0.7915,9.4185,0.1065,0.1021
+poisson,0.8000,out-of-sample,0.7837,9.4093,0.1102,0.1062
+poisson,0.9500,in-sample,0.9374,14.3769,0.0292,0.0335
+poisson,0.9500,out-of-sample,0.9330,14.3543,0.0304,0.0367
+negbin,0.8000,in-sample,0.8347,10.6931,0.0829,0.0824
+negbin,0.8000,out-of-sample,0.8301,10.6800,0.0837,0.0862
+negbin,0.9500,in-sample,0.9613,16.3344,0.0180,0.0207
+negbin,0.9500,out-of-sample,0.9581,16.3255,0.0190,0.0229

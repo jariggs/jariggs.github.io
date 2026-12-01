@@ -1,0 +1,22 @@
+,value
+Pearson residual mean (0 = unbiased),0.000137
+Pearson residual variance (1 = right),1.01
+Quantile residual skewness (0 = normal),-0.026402
+Quantile residual excess kurtosis (0 = normal),0.093747
+Residual ACF lag 1,0.12929
+Residual ACF lag 2,0.10829
+Residual ACF lag 7,0.095298
+Residual ACF lag 14,0.098011
+Residual ACF lag 28,0.068864
+Share of residual variance in 30-day drift,0.10966
+ACF lag 1 after removing 91-day drift,0.056359
+ACF lag 7 after removing 91-day drift,0.019129
+Ljung-Box lag 7: statistic (NB),621.29
+Ljung-Box lag 7: p-value (NB),6.3381e-130
+Ljung-Box lag 7: statistic after removing drift,48.667
+Ljung-Box lag 14: statistic (NB),1020.6
+Ljung-Box lag 14: p-value (NB),5.9946e-209
+Ljung-Box lag 14: statistic after removing drift,58.398
+Ljung-Box lag 28: statistic (NB),1510.1
+Ljung-Box lag 28: p-value (NB),5.0548e-301
+Ljung-Box lag 28: statistic after removing drift,136.06

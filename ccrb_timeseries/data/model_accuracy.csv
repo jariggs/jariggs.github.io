@@ -1,0 +1,9 @@
+,MAE,RMSE,MAPE_%,WAPE_%,Bias (mean error)
+Negative binomial - in-sample,3.321,4.256,30.947,23.882,0.000
+Negative binomial - out-of-sample,3.387,4.459,31.412,24.363,0.035
+Poisson - in-sample,3.320,4.256,30.948,23.881,0.000
+Poisson - out-of-sample,3.387,4.459,31.411,24.362,0.035
+Seasonal naive (same weekday last week),4.639,6.153,40.487,33.370,-0.006
+Noise floor (perfect expected counts),3.340,4.267,,24.027,0.000
+"Negative binomial - out-of-sample, weekly totals",11.603,15.568,13.226,11.935,0.243
+"Negative binomial - out-of-sample, monthly totals",34.697,43.721,9.119,8.199,1.056
