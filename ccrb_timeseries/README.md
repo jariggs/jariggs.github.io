@@ -1,0 +1,28 @@
+# CCRB complaints: time-series analysis
+
+Replication code for the analysis of NYC Civilian Complaint Review Board
+complaints against police officers. Full annotated code and results are in
+`CCRB_TimeSeries_Analysis_Code.docx`.
+
+## Run order
+
+Run from this folder, after `pip install -r requirements.txt`:
+
+```bash
+python step1_clean_data.py                  # drop incomplete and pre-2000 dates
+python step2_plot_incidents.py              # hourly scatterplot (Fig. 1)
+python step3_daily_scatter.py               # daily counts + scatterplot (Fig. 2)
+python step4_holiday_analysis.py            # holiday effects, actual dates (Figs. 3-4)
+python step4_holiday_analysis.py observed   # same, observed dates (for Step 5)
+python step5_actual_vs_observed.py          # actual vs. observed comparison (Fig. 5)
+python step6_holiday_markers.py             # model-ready holiday indicators
+```
+
+## Project decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Remove records with a blank or partial Incident Date (756 rows). | They cannot be placed on a day. |
+| 2 | Remove records dated before 1 January 2000 (207 rows). | Too sparse before 2000. |
+| 3 | From Step 3 on, use only the Incident Date field. | Analysis is at the daily level. |
+| 4 | **Mark holidays on their actual calendar date, never the observed weekday, for all modelling.** Use `data/holiday_markers.csv`. | Step 5: effects follow the actual date (New Year's Day +126% on the actual weekend date vs. -19% on the observed weekday). Observed dates would dilute the real effects. |
