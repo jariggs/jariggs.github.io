@@ -16,6 +16,7 @@ python step4_holiday_analysis.py            # holiday effects, actual dates (Fig
 python step4_holiday_analysis.py observed   # same, observed dates (for Step 5)
 python step5_actual_vs_observed.py          # actual vs. observed comparison (Fig. 5)
 python step6_holiday_markers.py             # model-ready holiday indicators
+python step7_exploratory_plots.py           # trend, seasonality, cycles, anomalies, shifts (Figs. 6-8)
 ```
 
 ## Project decisions
