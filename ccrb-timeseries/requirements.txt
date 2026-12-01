@@ -7,4 +7,5 @@ seaborn>=0.13        # statistical styling, scatter/regression plots
 statsmodels>=0.14    # seasonal_decompose, STL, ACF/PACF, ADF stationarity test
 scipy>=1.11          # statistical tests, trend fitting
 plotly>=5.20         # optional interactive charts (HTML output)
+holidays>=0.50       # US federal + New York State holiday calendar
 jupyterlab>=4.0      # optional: run the analysis interactively

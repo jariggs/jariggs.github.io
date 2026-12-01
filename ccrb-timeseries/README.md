@@ -44,3 +44,14 @@ ACF/PACF, and a negative binomial model of hourly counts. Test results are in `s
 and `statistical_tests.txt`: ADF, KPSS, chi-square goodness of fit, Kruskal-Wallis, chi-square
 independence (year × hour, weekend × hour), Ljung-Box, Shapiro-Wilk, seasonal/trend strength,
 dispersion index and likelihood-ratio tests. Runtime is about 2 minutes.
+
+## Holiday analysis
+```bash
+python holiday_analysis.py data/ccrb_complaints.csv                                        # Jul 2020 – Jun 2025
+python holiday_analysis.py data/ccrb_complaints.csv --start 2000-01-01 --end 2025-06-30    # robustness check
+```
+Uses the `holidays` package (US + NY, observed dates) for the 13 NYC government holidays, plus Christmas Eve,
+New Year's Eve and the day after Thanksgiving. Daily negative binomial models (weekday + month + year +
+holiday terms) for both received date (intake) and incident date, an event study of days −7 to +7, a
+holiday-week displacement check, Mann-Whitney U tests and likelihood-ratio tests. Results are written to
+`output/holidays_<start>_<end>/` (`holiday_results.txt` has everything in one place).
