@@ -28,3 +28,8 @@ Options: `--freq` (D, W, MS, QS), `--start/--end`, `--group-col` (e.g. borough),
 Figures are written to `output/`: data completeness check, line + rolling mean, scatter with trend, lag scatter, monthly
 seasonal profile, classical decomposition, STL decomposition, ACF/PACF, grouped series, and an
 interactive Plotly HTML chart. An ADF stationarity test is printed.
+
+Calendar patterns by received date (`09`–`14` charts, `table_*.csv`): hour of day, day of week
+(average per day), month of year (average per month), complaints per year, and heatmaps of
+day × hour and year × month. About 21% of received dates (mostly before 2017) are stamped
+exactly 12:00:00 AM, meaning no time was recorded; these are left out of the hour-of-day views only.

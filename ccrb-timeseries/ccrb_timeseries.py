@@ -272,6 +272,133 @@ def interactive_line(ts: pd.Series, path: str = "output/interactive_line.html"):
 
 
 # --------------------------------------------------------------------------- #
+# 3b. Calendar patterns: time of day, day of week, month, year
+# --------------------------------------------------------------------------- #
+DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def has_clock_time(ts: pd.Series) -> pd.Series:
+    """False where a timestamp is exactly 00:00:00, i.e. a date entered without a time.
+
+    About 21% of CCRB received dates (nearly all before 2017) are date-only, so
+    they are excluded from time-of-day views but kept for day/month/year.
+    """
+    return ~((ts.dt.hour == 0) & (ts.dt.minute == 0) & (ts.dt.second == 0))
+
+
+def calendar_tables(df: pd.DataFrame, date_col: str, start: str, end: str) -> dict[str, pd.DataFrame]:
+    """Summary tables of complaint counts by hour, weekday, month and year."""
+    d = df.loc[df[date_col].between(pd.Timestamp(start), pd.Timestamp(end) + pd.Timedelta(days=1),
+                                    inclusive="left"), date_col]
+    timed = d[has_clock_time(d)]
+
+    hour = timed.dt.hour.value_counts().reindex(range(24), fill_value=0).rename("complaints").to_frame()
+    hour["pct"] = (hour["complaints"] / hour["complaints"].sum() * 100).round(2)
+
+    # Average per calendar day, counting days with zero complaints
+    daily = d.dt.normalize().value_counts().reindex(
+        pd.date_range(d.min().normalize(), d.max().normalize(), freq="D"), fill_value=0)
+    weekday = daily.groupby(daily.index.dayofweek).agg(["sum", "mean", "count"])
+    weekday.columns = ["complaints", "avg_per_day", "n_days"]
+    weekday.index = DAY_NAMES
+
+    # Average per month-of-year (the window may cover some months more often than others)
+    monthly = d.dt.to_period("M").value_counts().reindex(
+        pd.period_range(d.min(), d.max(), freq="M"), fill_value=0)
+    month = monthly.groupby(monthly.index.month).agg(["sum", "mean", "median", "count"])
+    month.columns = ["complaints", "avg_per_month", "median_per_month", "n_months"]
+    month.index = MONTH_NAMES
+
+    year = d.dt.year.value_counts().sort_index().rename("complaints").to_frame()
+    months_covered = monthly.groupby(monthly.index.year).size()
+    year["months_covered"] = months_covered
+    year["full_year"] = year["months_covered"] == 12
+    year["pct_change"] = year["complaints"].where(year["full_year"]).pct_change(fill_method=None).mul(100).round(1)
+
+    dow_hour = pd.crosstab(timed.dt.dayofweek, timed.dt.hour).reindex(
+        index=range(7), columns=range(24), fill_value=0)
+    dow_hour.index = DAY_NAMES
+    year_month = pd.crosstab(d.dt.year, d.dt.month).reindex(columns=range(1, 13), fill_value=0)
+    year_month.columns = MONTH_NAMES
+
+    n_untimed = int((~has_clock_time(d)).sum())
+    print(f"Calendar window {start} to {end}: {len(d):,} complaints; "
+          f"{n_untimed:,} ({n_untimed / len(d):.1%}) have no time of day and are left out of hour views")
+    return {"hour": hour, "weekday": weekday, "month": month, "year": year,
+            "dow_hour": dow_hour, "year_month": year_month, "n_untimed": n_untimed}
+
+
+def plot_calendar_patterns(tables: dict, date_col: str = "CCRB Received Date") -> None:
+    blue, red = "#4C72B0", "#C44E52"
+
+    # Time of day
+    h = tables["hour"]
+    fig, ax = plt.subplots(figsize=(12, 4.5))
+    ax.bar(h.index, h["complaints"], color=blue)
+    ax.set_xticks(range(24), [f"{x:02d}" for x in range(24)])
+    ax.set(title=f"Complaints by hour received ({date_col})", xlabel="Hour of day (24h)",
+           ylabel="Complaints")
+    ax.text(0.99, 0.95, f"{tables['n_untimed']:,} date-only records excluded",
+            transform=ax.transAxes, ha="right", va="top", fontsize=9, color="#555")
+    _save(fig, "09_hour_of_day")
+
+    # Day of week
+    w = tables["weekday"]
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.bar(w.index, w["avg_per_day"], color=[blue] * 5 + [red] * 2)
+    for i, v in enumerate(w["avg_per_day"]):
+        ax.text(i, v, f"{v:.1f}", ha="center", va="bottom", fontsize=9)
+    ax.set(title="Average complaints received per day, by day of week", ylabel="Complaints per day")
+    _save(fig, "10_day_of_week")
+
+    # Month of year
+    m = tables["month"]
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    ax.bar(m.index, m["avg_per_month"], color=blue)
+    ax.axhline(m["avg_per_month"].mean(), color="#333", ls="--", lw=1, label="Overall monthly mean")
+    ax.set(title="Average complaints received per month of year", ylabel="Complaints per month")
+    ax.legend(frameon=False, loc="lower right")
+    _save(fig, "11_month_of_year")
+
+    # Year
+    y = tables["year"]
+    fig, ax = plt.subplots(figsize=(12, 4.5))
+    full = y[y["full_year"]]
+    ax.bar(full.index, full["complaints"], color=blue, label="Full year")
+    part = y[~y["full_year"]]
+    if len(part):
+        ax.bar(part.index, part["complaints"], color="#BBBBBB",
+               label=f"Partial year ({', '.join(f'{i}: {n} mo' for i, n in part['months_covered'].items())})")
+    ax.set(title="Complaints received per year", ylabel="Complaints")
+    ax.legend(frameon=False)
+    _save(fig, "12_year")
+
+    # Day of week x hour heatmap
+    fig, ax = plt.subplots(figsize=(14, 4.5))
+    sns.heatmap(tables["dow_hour"], cmap="Blues", ax=ax, cbar_kws={"label": "Complaints"})
+    ax.grid(False)
+    ax.set(title="Complaints by day of week and hour received (timed records only)",
+           xlabel="Hour of day", ylabel="")
+    _save(fig, "13_heatmap_dow_hour")
+
+    # Year x month heatmap
+    fig, ax = plt.subplots(figsize=(10, 9))
+    ym = tables["year_month"].astype(float)
+    sns.heatmap(ym.where(ym > 0), cmap="Blues", ax=ax, cbar_kws={"label": "Complaints"})
+    ax.grid(False)
+    ax.set(title="Complaints by year and month received (blank = outside window)", xlabel="", ylabel="")
+    _save(fig, "14_heatmap_year_month")
+
+
+def save_calendar_tables(tables: dict) -> None:
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    for name in ["hour", "weekday", "month", "year", "dow_hour", "year_month"]:
+        tables[name].to_csv(OUTPUT_DIR / f"table_{name}.csv")
+    print(f"saved calendar tables to {OUTPUT_DIR}/table_*.csv")
+
+
+# --------------------------------------------------------------------------- #
 # 4. Statistics
 # --------------------------------------------------------------------------- #
 def stationarity_test(ts: pd.Series) -> dict:
@@ -325,6 +452,12 @@ def run(path: str, date_col: str | None, freq: str, start: str | None, end: str 
         in_window = df[df[date_col].between(start or "1900", end or "2100")]
         plot_grouped(build_grouped_series(in_window, date_col, group_col, freq),
                      title=f"Complaints by {group_col}")
+    if has_clock_time(df[date_col].dropna()).any():
+        tables = calendar_tables(df, date_col, start or DEFAULT_START, end or DEFAULT_END)
+        for name in ["hour", "weekday", "month", "year"]:
+            print(f"\n--- by {name} ---\n{tables[name].to_string()}")
+        plot_calendar_patterns(tables, date_col)
+        save_calendar_tables(tables)
     interactive_line(ts, str(OUTPUT_DIR / "interactive_line.html"))
     ts.to_csv(OUTPUT_DIR / "series.csv")
 
