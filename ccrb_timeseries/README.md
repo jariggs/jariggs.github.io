@@ -23,6 +23,7 @@ python step10_log_decomposition.py          # log-scale (multiplicative) decompo
 python step11_classical_multiplicative.py    # classical multiplicative decomposition and method comparison (Figs. 15-16)
 python step12_count_regression.py           # Poisson vs negative binomial count regression (Figs. 17-18)
 python step13_model_evaluation.py           # accuracy, prediction intervals, residual diagnostics (Figs. 19-20)
+python step14_spline_level.py               # spline level vs segments comparison (Figs. 21-22; ~4 min)
 ```
 
 ## Project decisions
