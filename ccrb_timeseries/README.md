@@ -26,6 +26,7 @@ python step13_model_evaluation.py           # accuracy, prediction intervals, re
 python step14_spline_level.py               # spline level vs segments comparison (Figs. 21-22; ~4 min)
 python step15_overfitting_check.py          # overfitting check for model E vs A
 python step16_model_E_equation.py           # model E equations (Fig. 23) and full coefficient table
+python step17_model_E_fit_plot.py           # model E fitted line over the raw data (Fig. 24)
 ```
 
 ## Project decisions
