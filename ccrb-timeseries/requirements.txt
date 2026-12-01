@@ -1,0 +1,10 @@
+# CCRB complaints time series analysis
+# Install with:  pip install -r requirements.txt
+pandas>=2.2          # data loading, date parsing, resampling
+numpy>=1.26          # numerics
+matplotlib>=3.8      # static plots (line, scatter, decomposition panels)
+seaborn>=0.13        # statistical styling, scatter/regression plots
+statsmodels>=0.14    # seasonal_decompose, STL, ACF/PACF, ADF stationarity test
+scipy>=1.11          # statistical tests, trend fitting
+plotly>=5.20         # optional interactive charts (HTML output)
+jupyterlab>=4.0      # optional: run the analysis interactively
