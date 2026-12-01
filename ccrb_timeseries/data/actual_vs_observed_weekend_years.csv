@@ -1,0 +1,8 @@
+holiday,weekend_years,pct_actual_date,pct_observed_date,p_value
+Christmas Day,7,-41.772,-32.164,0.812
+Independence Day,7,31.818,8.772,0.109
+Juneteenth,2,-11.111,27.273,
+Lincoln's Birthday,8,-5.699,-13.876,0.945
+New Year's Day,7,125.714,-18.987,0.016
+Veterans Day,8,1.604,5.699,0.945
+All six holidays,39,17.303,-8.449,0.085

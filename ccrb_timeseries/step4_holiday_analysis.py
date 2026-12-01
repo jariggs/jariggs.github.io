@@ -1,11 +1,16 @@
 """
 Step 4 - Do NYC holidays (or the days around them) show unusual incident counts?
 
+Run   : python step4_holiday_analysis.py            (actual holiday dates)
+        python step4_holiday_analysis.py observed   (observed weekday dates)
+
 Input : data/daily_incident_counts.csv   (output of step3_daily_scatter.py)
-Output: data/nyc_holidays_2000_2026.csv   (the holiday dates used)
-        data/holiday_effects.csv          (effect of each holiday, with tests)
-        fig3_holiday_day_effect.png       (bar chart: % difference on the day)
-        fig4_holiday_window_heatmap.png   (heatmap: 7 days before to 7 after)
+Output: data/nyc_holidays_2000_2026.csv   (holiday dates: actual and observed)
+        data/expected_daily_counts.csv    (expected count for every day)
+        data/holiday_effects[_observed].csv         (effect of each holiday)
+        data/holiday_window_effects[_observed].csv  (effect, days -7 to +7)
+        fig3_holiday_day_effect[_observed].png      (bar chart)
+        fig4_holiday_window_heatmap[_observed].png  (heatmap)
 
 Method
 ------
@@ -38,6 +43,17 @@ from scipy.stats import wilcoxon         # signed-rank test
 from statsmodels.stats.multitest import multipletests   # Benjamini-Hochberg
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+import sys
+
+# DATE_MODE chooses which date represents a holiday that falls on a weekend:
+#   "actual"   - the calendar date (e.g. Saturday 4 July)
+#   "observed" - the weekday off (Saturday -> Friday before,
+#                Sunday -> Monday after), as listed by the holidays package
+# Only fixed-date holidays are affected: New Year's Day, Lincoln's Birthday,
+# Juneteenth, Independence Day, Veterans Day and Christmas Day.
+DATE_MODE = sys.argv[1] if len(sys.argv) > 1 else "actual"
+assert DATE_MODE in ("actual", "observed")
+SUFFIX = "" if DATE_MODE == "actual" else "_observed"
 
 YEARS = range(2000, 2027)
 WINDOW = 7                    # days before/after the holiday to examine
@@ -55,9 +71,9 @@ first_day, last_day = daily.index.min(), daily.index.max()
 #    a) Official New York public holidays from the `holidays` package
 #       (US federal holidays plus New York's Lincoln's Birthday).
 #       - Entries marked "(observed)" are the weekday off when a holiday
-#         falls on a weekend. We use the ACTUAL calendar date, because
-#         events tied to a holiday (fireworks, parades, parties) happen
-#         on the actual date.
+#         falls on a weekend. Both dates are kept: "actual_date" and
+#         "observed_date" (the same as actual_date in weekday years).
+#         DATE_MODE picks which one is analysed.
 #       - "Susan B. Anthony Day" is a NY commemoration, not a day off: dropped.
 #       - Election Day is a NY public holiday in every year (there is a
 #         general election each November), but the package lists it only
@@ -67,10 +83,19 @@ first_day, last_day = daily.index.min(), daily.index.max()
 #       large crowds or celebrations.
 # ---------------------------------------------------------------------------
 rows = []
-ny = holidays.US(subdiv="NY", years=YEARS)
+observed_of = {}     # actual date -> observed weekday, for weekend holidays
+# one extra year each side so e.g. New Year's Day 2005 (Saturday), observed
+# on Friday 31 Dec 2004, is captured
+ny = holidays.US(subdiv="NY", years=range(YEARS.start - 1, YEARS.stop + 1))
 for date, name in ny.items():
     for part in name.split("; "):            # some dates carry two names
-        if "(observed)" in part or part == "Susan B. Anthony Day":
+        if "(observed)" in part:
+            obs = pd.Timestamp(date)
+            # Friday observances belong to Saturday, Monday to Sunday
+            actual = obs + pd.Timedelta(days=1 if obs.dayofweek == 4 else -1)
+            observed_of[actual] = obs
+            continue
+        if part == "Susan B. Anthony Day":
             continue
         if part == "Election Day":
             continue                         # added for every year below
@@ -87,27 +112,40 @@ for y in YEARS:
                      ("12-24", "Christmas Eve")]:
         rows.append((pd.Timestamp(f"{y}-{md}"), name, "Notable NYC date"))
 
-hol = (pd.DataFrame(rows, columns=["date", "holiday", "type"])
-         .drop_duplicates().sort_values("date").reset_index(drop=True))
-hol = hol[(hol["date"] >= first_day) & (hol["date"] <= last_day)]
+hol = (pd.DataFrame(rows, columns=["actual_date", "holiday", "type"])
+         .drop_duplicates().sort_values("actual_date").reset_index(drop=True))
+hol = hol[hol["actual_date"].dt.year.isin(YEARS)]
+hol["observed_date"] = hol["actual_date"].map(observed_of).fillna(hol["actual_date"])
+hol["falls_on_weekend"] = hol["actual_date"] != hol["observed_date"]
 hol.to_csv("data/nyc_holidays_2000_2026.csv", index=False)
-print(f"Holiday/notable dates in the study period: {len(hol)}")
+
+# The date analysed, per DATE_MODE; keep only dates inside the data
+hol["date"] = hol[f"{DATE_MODE}_date"]
+hol = hol[(hol["date"] >= first_day) & (hol["date"] <= last_day)]
+print(f"Date mode: {DATE_MODE}")
+print(f"Holiday/notable dates in the study period: {len(hol)} "
+      f"({hol['falls_on_weekend'].sum()} moved by observance)")
+
+# Every actual AND observed date is kept out of the baselines, in both
+# modes, so the two versions are compared against identical expected counts
+special_dates = pd.concat([hol["actual_date"], hol["observed_date"]]).unique()
 
 # ---------------------------------------------------------------------------
 # 4. Expected count for every day: median of the same weekday +/-1..4 weeks,
-#    leaving out holiday/notable dates
+#    leaving out holiday/notable dates (actual and observed)
 # ---------------------------------------------------------------------------
 clean = daily.copy().astype(float)
-clean[clean.index.isin(hol["date"])] = np.nan     # exclude from baselines
+clean[clean.index.isin(special_dates)] = np.nan   # exclude from baselines
 
 neighbours = pd.concat(
     [clean.shift(7 * k) for k in (-4, -3, -2, -1, 1, 2, 3, 4)], axis=1)
 expected = neighbours.median(axis=1, skipna=True)
 expected[neighbours.notna().sum(axis=1) < 5] = np.nan   # need >= 5 days
 pct_diff = (daily / expected - 1) * 100
+expected.rename("expected").to_csv("data/expected_daily_counts.csv")
 
 # Reference: how much ordinary days vary around their expected value
-ordinary = pct_diff[~daily.index.isin(hol["date"])].dropna()
+ordinary = pct_diff[~daily.index.isin(special_dates)].dropna()
 print(f"Ordinary days: median % difference {ordinary.median():+.1f}%, "
       f"middle 50% between {ordinary.quantile(.25):+.1f}% and "
       f"{ordinary.quantile(.75):+.1f}%")
@@ -148,7 +186,7 @@ for name, grp in hol.groupby("holiday"):
 res = pd.DataFrame(results)
 res["q_value"] = multipletests(res["p_value"], method="fdr_bh")[1]
 res = res.sort_values("pct_diff").reset_index(drop=True)
-res.round(3).to_csv("data/holiday_effects.csv", index=False)
+res.round(3).to_csv(f"data/holiday_effects{SUFFIX}.csv", index=False)
 pd.set_option("display.width", 160)
 print(res.round(3).to_string(index=False))
 
@@ -168,7 +206,7 @@ for name, grp in hol.groupby("holiday"):
         exp = expected.reindex(d).to_numpy(float)
         ok = ~np.isnan(exp) & ~np.isnan(obs)
         window.loc[name, k] = (obs[ok].sum() / exp[ok].sum() - 1) * 100
-window.round(1).to_csv("data/holiday_window_effects.csv")
+window.round(1).to_csv(f"data/holiday_window_effects{SUFFIX}.csv")
 
 # ---------------------------------------------------------------------------
 # 7. Figure 3 - effect on the day, with 95% confidence intervals
@@ -186,14 +224,14 @@ ax.errorbar(res["pct_diff"], y,
 ax.axvline(0, color="#111827", linewidth=1)
 ax.set_yticks(y, [f"{h}  (n={n})" for h, n in zip(res["holiday"], res["years"])])
 ax.set_xlabel("% difference from expected incidents on the day")
-ax.set_title("Incidents on NYC holidays vs. the same weekday in surrounding weeks\n"
-             "2000-2026; bars = pooled % difference, lines = 95% CI; "
+ax.set_title(f"Incidents on NYC holidays ({DATE_MODE} dates) vs. the same weekday "
+             "in surrounding weeks\n2000-2026; bars = pooled % difference, lines = 95% CI; "
              "dark = significant (q < 0.05)", fontsize=11)
 ax.grid(axis="x", color="#e5e7eb", linewidth=0.8)
 ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout()
-fig.savefig("fig3_holiday_day_effect.png", dpi=150)
+fig.savefig(f"fig3_holiday_day_effect{SUFFIX}.png", dpi=150)
 
 # ---------------------------------------------------------------------------
 # 8. Figure 4 - heatmap of the 15-day window around each holiday
@@ -214,12 +252,13 @@ ax.set_xticks(range(len(offsets)), [f"{k:+d}" if k else "Day" for k in offsets])
 ax.set_yticks(range(len(window)), window.index)
 ax.set_xlabel("Days relative to the holiday")
 ax.set_title("% difference from expected incidents, 7 days before to 7 days "
-             "after each NYC holiday (2000-2026)", fontsize=11)
+             f"after each NYC holiday ({DATE_MODE} dates, 2000-2026)", fontsize=11)
 cb = fig.colorbar(im, ax=ax, shrink=0.8)
 cb.set_label("% difference from expected")
 fig.tight_layout()
-fig.savefig("fig4_holiday_window_heatmap.png", dpi=150)
-print("Saved fig3_holiday_day_effect.png and fig4_holiday_window_heatmap.png")
+fig.savefig(f"fig4_holiday_window_heatmap{SUFFIX}.png", dpi=150)
+print(f"Saved fig3_holiday_day_effect{SUFFIX}.png and "
+      f"fig4_holiday_window_heatmap{SUFFIX}.png")
 
 # ---------------------------------------------------------------------------
 # 9. Side check (uses Incident Hour once, only as a diagnostic):

@@ -1,0 +1,7 @@
+holiday,years_actual,pct_diff_actual,ci_low_actual,ci_high_actual,q_value_actual,years_observed,pct_diff_observed,ci_low_observed,ci_high_observed,q_value_observed
+Christmas Day,26,-50.548,-58.049,-42.908,0.0,26,-47.853,-56.612,-39.155,0.0
+Lincoln's Birthday,27,-5.108,-17.647,7.553,0.685,27,-7.368,-19.104,4.918,0.413
+Juneteenth,6,-1.333,-32.026,34.146,0.736,6,7.483,-25.18,41.818,0.9
+Veterans Day,26,2.564,-7.64,13.0,0.836,26,3.737,-5.827,14.06,0.596
+Independence Day,27,39.796,24.045,56.161,0.001,27,34.788,18.498,52.117,0.004
+New Year's Day,26,58.991,39.938,80.064,0.0,26,25.767,9.176,42.579,0.032

@@ -1,0 +1,18 @@
+holiday,type,years,mean_observed,mean_expected,pct_diff,ci_low,ci_high,years_above_expected,years_below_expected,median_year_pct,p_value,q_value
+Thanksgiving Day,NY public holiday,26,7.038,13.942,-49.517,-57.88,-40.271,1,25,-49.074,0.0,0.0
+Christmas Day,NY public holiday,26,6.538,12.538,-47.853,-56.612,-39.155,0,25,-45.556,0.0,0.0
+Christmas Eve,Notable NYC date,26,7.769,12.385,-37.267,-47.826,-25.316,4,22,-35.897,0.0,0.001
+New Year's Eve,Notable NYC date,26,9.731,12.135,-19.81,-32.769,-5.862,7,18,-22.65,0.013,0.032
+Lincoln's Birthday,NY public holiday,27,13.037,14.074,-7.368,-19.104,4.918,10,17,-15.385,0.243,0.413
+Election Day,NY public holiday,26,12.885,13.769,-6.425,-19.497,9.677,8,16,-16.964,0.297,0.434
+Washington's Birthday,NY public holiday,27,10.593,10.796,-1.887,-15.435,12.1,14,13,3.226,0.847,0.9
+Columbus Day,NY public holiday,27,9.963,9.815,1.509,-13.879,20.619,14,10,3.448,0.786,0.9
+St. Patrick's Day,Notable NYC date,27,13.704,13.222,3.641,-8.506,17.242,12,13,0.0,0.946,0.946
+Veterans Day,NY public holiday,26,13.346,12.865,3.737,-5.827,14.06,13,10,2.174,0.455,0.596
+Memorial Day,NY public holiday,27,11.852,11.093,6.845,-4.531,19.203,16,10,12.0,0.217,0.41
+Juneteenth,NY public holiday,6,13.167,12.25,7.483,-25.18,41.818,3,2,10.0,0.812,0.9
+Martin Luther King Jr. Day,NY public holiday,27,11.259,10.13,11.152,-3.78,28.914,13,10,0.0,0.306,0.434
+Halloween,Notable NYC date,26,16.731,14.038,19.178,1.639,36.73,16,9,20.833,0.045,0.095
+New Year's Day,NY public holiday,26,15.769,12.538,25.767,9.176,42.579,17,7,24.696,0.013,0.032
+Independence Day,NY public holiday,27,19.444,14.426,34.788,18.498,52.117,20,6,42.857,0.001,0.004
+Labor Day,NY public holiday,27,17.148,10.148,68.978,40.671,102.519,22,3,53.846,0.0,0.0
