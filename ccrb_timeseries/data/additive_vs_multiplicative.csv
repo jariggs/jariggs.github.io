@@ -1,0 +1,13 @@
+,value
+corr_swing_level_additive,0.8921
+corr_swing_level_multiplicative,0.4999
+cv_swing_additive,0.4285
+cv_swing_multiplicative,0.2348
+corr_spread_level_additive,0.9517
+corr_spread_level_log,-0.8526
+strength_trend_additive,0.4276
+strength_weekly_additive,0.2466
+strength_yearly_additive,0.1426
+strength_trend_multiplicative,0.4187
+strength_weekly_multiplicative,0.2374
+strength_yearly_multiplicative,0.1547

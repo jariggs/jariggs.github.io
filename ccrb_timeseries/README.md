@@ -19,6 +19,7 @@ python step6_holiday_markers.py             # model-ready holiday indicators
 python step7_exploratory_plots.py           # trend, seasonality, cycles, anomalies, shifts (Figs. 6-8)
 python step8_acf_pacf.py                    # drop incomplete months; ACF/PACF (Fig. 9)
 python step9_decomposition.py               # additive MSTL decomposition (Figs. 10-12)
+python step10_log_decomposition.py          # log-scale (multiplicative) decomposition and comparison (Figs. 13-14)
 ```
 
 ## Project decisions
