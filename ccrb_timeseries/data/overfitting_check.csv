@@ -1,0 +1,10 @@
+model,parameters,days_per_parameter,MAE_in_sample,MAE_out_of_sample,gap_%,noise_floor_MAE,in_sample_over_floor
+A. Segments,53,183.7736,3.3205,3.3873,2.0109,3.3444,0.9928
+E. Segments + 12-month spline,83,117.3494,3.2469,3.3806,4.1163,3.2680,0.9936
+quarters_E_better,53.0000
+quarters_total,107.0000
+mean_MAE_difference_E_minus_A,-0.0049
+wilcoxon_p,0.6680
+mean_difference_within_6_months_of_change_point,-0.0186
+quarters_near_change_point,33.0000
+mean_difference_elsewhere,0.0012

@@ -24,6 +24,7 @@ python step11_classical_multiplicative.py    # classical multiplicative decompos
 python step12_count_regression.py           # Poisson vs negative binomial count regression (Figs. 17-18)
 python step13_model_evaluation.py           # accuracy, prediction intervals, residual diagnostics (Figs. 19-20)
 python step14_spline_level.py               # spline level vs segments comparison (Figs. 21-22; ~4 min)
+python step15_overfitting_check.py          # overfitting check for model E vs A
 ```
 
 ## Project decisions
@@ -36,3 +37,4 @@ python step14_spline_level.py               # spline level vs segments compariso
 | 4 | **Mark holidays on their actual calendar date, never the observed weekday, for all modelling.** Use `data/holiday_markers.csv`. | Step 5: effects follow the actual date (New Year's Day +126% on the actual weekend date vs. -19% on the observed weekday). Observed dates would dilute the real effects. |
 | 5 | **Drop September-October 2026; the modelling series ends 31 August 2026** (`data/daily_series_model.csv`). | Complaints for recent incidents are still being filed: Oct 2026 averages 3.6/day vs. 8.2 in Oct 2025. |
 | 6 | **Use the log-scale (multiplicative) MSTL decomposition as the preferred decomposition** (Step 10, `data/decomposition_components_log.csv`). | Steps 9-11: its weekly and yearly effects stay stable in % as the level changes (swing-level correlation 0.50 vs 0.89 additive), it fits both cycles with a smooth trend, and its holiday effects match Step 4. The classical method's fixed pattern and moving-average trend fit worst. Limits: noise is count-like, not proportional, and factors are noisier at low counts - handled next with a count regression. |
+| 7 | **Model E is the preferred explanatory model: negative binomial with level segments + a 12-month spline, weekday (with a post-July-2020 change), 3 Fourier pairs, actual-date holidays, around-holiday terms and events** (Steps 12-15). | Step 14: best BIC (-173 vs segments), best out-of-sample MAE (3.38), well-calibrated intervals, two-thirds less residual autocorrelation, unchanged effects. Step 15: low overfitting risk for the effects; its out-of-sample edge over segments alone is negligible, so its fine month-to-month level wiggles (especially near change points) should not be interpreted. |
