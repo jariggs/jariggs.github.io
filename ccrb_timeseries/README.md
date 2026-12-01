@@ -21,6 +21,7 @@ python step8_acf_pacf.py                    # drop incomplete months; ACF/PACF (
 python step9_decomposition.py               # additive MSTL decomposition (Figs. 10-12)
 python step10_log_decomposition.py          # log-scale (multiplicative) decomposition and comparison (Figs. 13-14)
 python step11_classical_multiplicative.py    # classical multiplicative decomposition and method comparison (Figs. 15-16)
+python step12_count_regression.py           # Poisson vs negative binomial count regression (Figs. 17-18)
 ```
 
 ## Project decisions

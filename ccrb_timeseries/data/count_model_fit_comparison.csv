@@ -1,0 +1,10 @@
+,Poisson,Negative binomial
+Log-likelihood,-27730.9801,-27560.4196
+AIC,55565.9602,55226.8391
+BIC,55939.5280,55607.5909
+Pearson dispersion (1 = right),1.2996,1.0155
+alpha,,0.0204
+Expected days at 0-4 or 25+ (observed 776),622.3340,775.8055
+PIT distance from flat (0 = right),0.1140,0.0343
+Mean absolute error,3.3203,3.3205
+Likelihood-ratio test of alpha = 0,,341.1211
