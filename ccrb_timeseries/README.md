@@ -20,6 +20,7 @@ python step7_exploratory_plots.py           # trend, seasonality, cycles, anomal
 python step8_acf_pacf.py                    # drop incomplete months; ACF/PACF (Fig. 9)
 python step9_decomposition.py               # additive MSTL decomposition (Figs. 10-12)
 python step10_log_decomposition.py          # log-scale (multiplicative) decomposition and comparison (Figs. 13-14)
+python step11_classical_multiplicative.py    # classical multiplicative decomposition and method comparison (Figs. 15-16)
 ```
 
 ## Project decisions

@@ -1,0 +1,9 @@
+,Classical multiplicative,MSTL additive (Step 9),MSTL log-scale (Step 10)
+Model,count = T x S x R,count = T + S + R,log(count+1) = T + S + R
+Seasonal periods,1 at a time (run twice),Weekly and yearly together,Weekly and yearly together
+Seasonal pattern,Fixed for all years,Evolves slowly,Evolves slowly
+Trend method,7-day / 12-month moving average,LOESS (smooth),LOESS (smooth)
+Median daily trend change,0.571,0.004,0.004
+Remainder ACF lag 1,-0.15,0.16,0.14
+Values lost,3 days / 6 months each end,None,None
+Handles zero counts,No (needs +1),Yes,Needs +1
