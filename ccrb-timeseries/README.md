@@ -33,3 +33,14 @@ Calendar patterns by received date (`09`–`14` charts, `table_*.csv`): hour of 
 (average per day), month of year (average per month), complaints per year, and heatmaps of
 day × hour and year × month. About 21% of received dates (mostly before 2017) are stamped
 exactly 12:00:00 AM, meaning no time was recorded; these are left out of the hour-of-day views only.
+
+## Hourly analysis (July 2020 – June 2025)
+```bash
+python hourly_analysis.py data/ccrb_complaints.csv
+```
+Builds a series of complaints received per clock hour (43,824 hours, zero-filled) and writes to
+`output/hourly/`: hour-of-day profiles, classical, STL (24h) and MSTL (24h + 168h) decompositions,
+ACF/PACF, and a negative binomial model of hourly counts. Test results are in `statistical_tests.csv`
+and `statistical_tests.txt`: ADF, KPSS, chi-square goodness of fit, Kruskal-Wallis, chi-square
+independence (year × hour, weekend × hour), Ljung-Box, Shapiro-Wilk, seasonal/trend strength,
+dispersion index and likelihood-ratio tests. Runtime is about 2 minutes.
