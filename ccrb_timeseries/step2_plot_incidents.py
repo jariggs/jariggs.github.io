@@ -1,13 +1,9 @@
 """
-Step 1 - Load the CCRB complaint data and plot incidents over time.
+Step 2 - Plot incidents over time.
 
-Dataset: Civilian Complaint Review Board - Complaints Against Police Officers (cleaned)
-Columns:
-    Incident Date  - month/day/year of the incident (e.g. 6/11/05)
-    Incident Hour  - hour of the day, 0-23 (0 = 12 am, 23 = 11 pm)
-
+Input : data/ccrb_complaints_2000_onward.csv  (output of step1_clean_data.py)
 Output: a scatterplot with date-and-time on the x-axis and the number of
-incidents in each hour on the y-axis.
+        incidents in each hour on the y-axis.
 """
 
 # ---------------------------------------------------------------------------
@@ -18,38 +14,23 @@ import matplotlib.pyplot as plt      # plotting
 import matplotlib.dates as mdates    # date formatting on the x-axis
 
 # ---------------------------------------------------------------------------
-# 2. Settings - change these to re-run the analysis on a different file/window
+# 2. Settings
 # ---------------------------------------------------------------------------
-CSV_PATH = "data/ccrb_complaints_cleaned.csv"
-START = "2000-01-01"   # records before 2000 are sparse (about 200 rows over 1973-1999)
-END = None             # None = use the last date in the file
+CSV_PATH = "data/ccrb_complaints_2000_onward.csv"
 OUTPUT_PNG = "fig1_incidents_per_hour_scatter.png"
 
 # ---------------------------------------------------------------------------
-# 3. Load the CSV
+# 3. Load the cleaned CSV
 # ---------------------------------------------------------------------------
 df = pd.read_csv(CSV_PATH)
 print(f"Rows loaded: {len(df):,}")
 
 # ---------------------------------------------------------------------------
 # 4. Build a single timestamp from the date and the hour
-#    - format "%m/%d/%y" reads two-digit years (00-68 -> 2000s, 69-99 -> 1900s)
-#    - errors="coerce" turns unreadable dates into NaT instead of crashing.
-#      The file contains 170 blank dates and 586 partial dates such as
-#      "2013-__-__" or "2019-05-__"; these cannot be placed on a day/hour axis.
+#    (the cleaned file uses MM/DD/YYYY, so the format is "%m/%d/%Y")
 # ---------------------------------------------------------------------------
-df["date"] = pd.to_datetime(df["Incident Date"], format="%m/%d/%y", errors="coerce")
+df["date"] = pd.to_datetime(df["Incident Date"], format="%m/%d/%Y")
 df["timestamp"] = df["date"] + pd.to_timedelta(df["Incident Hour"], unit="h")
-
-n_bad = df["timestamp"].isna().sum()
-print(f"Rows dropped (blank or partial dates): {n_bad:,}")
-df = df.dropna(subset=["timestamp"])
-
-# Keep only the study window
-df = df[df["timestamp"] >= START]
-if END is not None:
-    df = df[df["timestamp"] <= END]
-print(f"Rows in study window: {len(df):,}")
 print(f"Range: {df['timestamp'].min()}  to  {df['timestamp'].max()}")
 
 # ---------------------------------------------------------------------------
@@ -71,7 +52,7 @@ print(f"Hours in series: {len(hourly):,}")
 print(hourly.describe())
 
 # Save the hourly series so later steps can reuse it
-hourly.to_csv("hourly_incident_counts.csv", header=True)
+hourly.to_csv("data/hourly_incident_counts.csv", header=True)
 
 # A 30-day rolling mean of the hourly counts makes the long-run trend
 # visible through the dense cloud of points. min_periods requires a full
