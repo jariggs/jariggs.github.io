@@ -1,0 +1,84 @@
+term,block,coefficient,std_error,rate_ratio
+const,Intercept,2.36263,0.07732,10.61884
+level: Sep 2002-Aug 2003,Level segment,0.08772,0.05920,1.09168
+level: Sep 2003-Mar 2005,Level segment,0.22841,0.08204,1.25660
+level: Apr 2005-Sep 2009,Level segment,0.30130,0.08918,1.35162
+level: Oct 2009-Oct 2010,Level segment,0.24757,0.10504,1.28092
+level: Nov 2010-Oct 2012,Level segment,-0.01822,0.12166,0.98194
+level: Nov 2012-Jun 2020,Level segment,-0.67133,0.16335,0.51103
+level: Jul 2020-Jan 2023,Level segment,-0.79667,0.20587,0.45083
+level: Feb 2023-Jul 2025,Level segment,-0.61351,0.21916,0.54145
+level: Aug 2025-Aug 2026,Level segment,-1.00557,0.22906,0.36583
+weekday: Tue,Weekday,0.32209,0.01361,1.38002
+weekday: Wed,Weekday,0.41405,0.01342,1.51293
+weekday: Thu,Weekday,0.37382,0.01351,1.45328
+weekday: Fri,Weekday,0.37819,0.01349,1.45965
+weekday: Sat,Weekday,0.28882,0.01403,1.33485
+weekday: Sun,Weekday,0.06860,0.01420,1.07101
+weekday post-2020: Tue,Weekday change from Jul 2020,-0.10259,0.02995,0.90249
+weekday post-2020: Wed,Weekday change from Jul 2020,-0.13438,0.02960,0.87426
+weekday post-2020: Thu,Weekday change from Jul 2020,-0.10848,0.02971,0.89720
+weekday post-2020: Fri,Weekday change from Jul 2020,-0.13402,0.02977,0.87457
+weekday post-2020: Sat,Weekday change from Jul 2020,-0.14137,0.03030,0.86817
+weekday post-2020: Sun,Weekday change from Jul 2020,-0.00772,0.03098,0.99231
+yearly sin1,Yearly cycle,0.03508,0.00537,1.03570
+yearly cos1,Yearly cycle,-0.04024,0.00586,0.96056
+yearly sin2,Yearly cycle,0.00161,0.00514,1.00161
+yearly cos2,Yearly cycle,-0.01828,0.00537,0.98189
+yearly sin3,Yearly cycle,0.01431,0.00506,1.01441
+yearly cos3,Yearly cycle,-0.01218,0.00531,0.98789
+holiday: Christmas Day,Holiday,-0.72848,0.08427,0.48264
+holiday: Christmas Eve,Holiday,-0.47849,0.07585,0.61972
+holiday: Columbus Day,Holiday,-0.07678,0.07553,0.92609
+holiday: Election Day,Holiday,-0.06213,0.07462,0.93976
+holiday: Halloween,Holiday,0.18000,0.07097,1.19722
+holiday: Independence Day,Holiday,0.34317,0.05320,1.40941
+holiday: Juneteenth,Holiday,0.03492,0.13485,1.03554
+holiday: Labor Day,Holiday,0.46660,0.09239,1.59456
+holiday: Lincoln's Birthday,Holiday,-0.05966,0.06370,0.94208
+holiday: Martin Luther King Jr. Day,Holiday,0.10180,0.07368,1.10716
+holiday: Memorial Day,Holiday,0.04219,0.06254,1.04309
+holiday: New Year's Day,Holiday,0.42211,0.05761,1.52518
+holiday: New Year's Eve,Holiday,-0.25108,0.08471,0.77796
+holiday: St. Patrick's Day,Holiday,-0.03913,0.05925,0.96162
+holiday: Thanksgiving Day,Holiday,-0.69159,0.09112,0.50078
+holiday: Veterans Day,Holiday,0.01102,0.06089,1.01108
+holiday: Washington's Birthday,Holiday,-0.02732,0.06800,0.97305
+around: day before Thanksgiving,Around holiday,-0.33723,0.06700,0.71375
+around: day after Thanksgiving,Around holiday,-0.20136,0.06437,0.81761
+around: 5 July,Around holiday,0.20869,0.06045,1.23207
+around: 26-30 December,Around holiday,-0.15614,0.03755,0.85544
+event: 2020 protests (29 May-4 Jun),Event,1.53610,0.07909,4.64645
+event: anti-war protest 15 Feb 2003,Event,1.40742,0.18341,4.08541
+event: RNC 31 Aug 2004,Event,0.96949,0.19796,2.63661
+level spline 1,Level spline,-0.52526,0.13450,0.59140
+level spline 2,Level spline,0.05511,0.08583,1.05666
+level spline 3,Level spline,-0.36157,0.13147,0.69658
+level spline 4,Level spline,-0.02375,0.10745,0.97653
+level spline 5,Level spline,-0.09171,0.11298,0.91237
+level spline 6,Level spline,-0.06038,0.12489,0.94141
+level spline 7,Level spline,-0.03097,0.12758,0.96950
+level spline 8,Level spline,0.12620,0.11884,1.13451
+level spline 9,Level spline,0.04548,0.11995,1.04653
+level spline 10,Level spline,-0.01811,0.11910,0.98206
+level spline 11,Level spline,0.17034,0.12198,1.18571
+level spline 12,Level spline,-0.20280,0.14610,0.81644
+level spline 13,Level spline,0.37725,0.16052,1.45826
+level spline 14,Level spline,-0.20832,0.14704,0.81194
+level spline 15,Level spline,0.90023,0.21454,2.46016
+level spline 16,Level spline,0.58460,0.17330,1.79427
+level spline 17,Level spline,0.37308,0.19765,1.45220
+level spline 18,Level spline,0.59510,0.18177,1.81322
+level spline 19,Level spline,0.42062,0.18993,1.52291
+level spline 20,Level spline,0.44902,0.18595,1.56677
+level spline 21,Level spline,0.79298,0.18676,2.20998
+level spline 22,Level spline,0.31394,0.19208,1.36881
+level spline 23,Level spline,0.39850,0.25351,1.48959
+level spline 24,Level spline,0.26118,0.21619,1.29846
+level spline 25,Level spline,0.72272,0.22850,2.06003
+level spline 26,Level spline,0.71213,0.24656,2.03832
+level spline 27,Level spline,0.73499,0.23011,2.08546
+level spline 28,Level spline,0.65838,0.24269,1.93166
+level spline 29,Level spline,0.45218,0.25876,1.57173
+level spline 30,Level spline,0.75157,0.24799,2.12034
+alpha,Dispersion,0.01657,0.00144,

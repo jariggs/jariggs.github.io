@@ -25,6 +25,7 @@ python step12_count_regression.py           # Poisson vs negative binomial count
 python step13_model_evaluation.py           # accuracy, prediction intervals, residual diagnostics (Figs. 19-20)
 python step14_spline_level.py               # spline level vs segments comparison (Figs. 21-22; ~4 min)
 python step15_overfitting_check.py          # overfitting check for model E vs A
+python step16_model_E_equation.py           # model E equations (Fig. 23) and full coefficient table
 ```
 
 ## Project decisions
