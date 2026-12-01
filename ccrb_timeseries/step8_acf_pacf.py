@@ -7,9 +7,12 @@ incidents are still being filed, so those months are under-counted
 modelling series ends on 31 August 2026.
 
 Input : data/daily_incident_counts.csv  (Step 3)
+        data/expected_daily_counts.csv  (Step 4, for the holiday check)
+        data/holiday_markers.csv        (Step 6, for the holiday check)
 Output: data/daily_series_model.csv     (01/01/2000-08/31/2026; used from now on)
         data/stationarity_tests.csv     (ADF and KPSS results)
         fig9_acf_pacf.png               (ACF and PACF for 4 versions of the series)
+        data/holiday_sensitivity.csv    (raw vs. holiday-adjusted comparison)
 
 ACF  (autocorrelation): correlation of the series with itself k days
      earlier, including indirect links through the days in between.
@@ -120,4 +123,49 @@ for name in versions:
     print("  PACF lags 1-8, 14, 21, 28:",
           [round(float(p[k]), 3) for k in [*range(1, 9), 14, 21, 28]])
 print("\nSaved fig9_acf_pacf.png")
+
+# ---------------------------------------------------------------------------
+# 7. Sensitivity check: do holidays change the ACF/PACF conclusions?
+#    Sections 3-6 use the raw counts, holidays included. Here every
+#    holiday day (actual dates, Step 6 markers) is replaced with its
+#    expected count (Step 4: median of the same weekday +/-1-4 weeks),
+#    and the same tests and key ACF/PACF values are repeated. Holidays
+#    with no baseline (e.g. 1 Jan 2000) keep their observed count.
+#    If the two versions agree, the differencing and model-order choices
+#    do not depend on holidays; holidays are then handled in the model
+#    itself through the Step 6 indicator columns.
+# ---------------------------------------------------------------------------
+expected = pd.read_csv("data/expected_daily_counts.csv", parse_dates=["date"],
+                       index_col="date")["expected"].reindex(y.index)
+markers = pd.read_csv("data/holiday_markers.csv", parse_dates=["date"],
+                      index_col="date").reindex(y.index)
+is_hol = markers["is_holiday"] == 1
+y_adj = y.astype(float).copy()
+y_adj[is_hol] = expected[is_hol].fillna(y[is_hol])
+print(f"\nHoliday check: {int(is_hol.sum())} holiday days replaced with "
+      "their expected count")
+
+KEY_LAGS = [1, 2, 6, 7, 8, 14, 21, 28]
+rows = []
+for label, series in [("Raw", y.astype(float)), ("Holidays adjusted", y_adj)]:
+    for name, s in [("As-is", series),
+                    ("Weekly difference (lag 7)", series.diff(7).dropna()),
+                    ("Weekly + first difference", series.diff(7).diff(1).dropna())]:
+        a = acf(s, nlags=28, fft=True)
+        pa = pacf(s, nlags=28, method="ywm")
+        adf_p = adfuller(s, autolag="AIC", result_object=False)[1]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            kpss_p = kpss(s, regression="c", nlags="auto")[1]
+        row = {"version": label, "series": name, "adf_p": adf_p,
+               "kpss_p": kpss_p,
+               "stationary": (adf_p < 0.05) and (kpss_p > 0.05)}
+        row.update({f"acf_{k}": float(a[k]) for k in KEY_LAGS})
+        row.update({f"pacf_{k}": float(pa[k]) for k in KEY_LAGS})
+        rows.append(row)
+sens = pd.DataFrame(rows)
+sens.to_csv("data/holiday_sensitivity.csv", index=False, float_format="%.4f")
+print(sens[["version", "series", "stationary", "acf_1", "acf_7",
+            "pacf_7", "pacf_14", "pacf_21", "pacf_28"]]
+      .to_string(index=False, float_format="%.3f"))
 plt.show()
