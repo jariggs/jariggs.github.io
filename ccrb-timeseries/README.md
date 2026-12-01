@@ -14,10 +14,17 @@ Export the dataset as CSV from NYC Open Data and save it to `data/` (CSV files t
 
 ## Run
 ```bash
-python ccrb_timeseries.py data/ccrb_complaints.csv --date-col "Incident Date" --freq MS
+python ccrb_timeseries.py data/ccrb_complaints.csv --group-col "Borough Of Incident Occurrence"
 ```
+Defaults: monthly counts by `CCRB Received Date`, January 2000 to June 2025.
+
+## Data caveats
+- The file has one row per complaint and includes **closed complaints only**. Cases take a median of
+  125 days to close (95% within ~500), so recent months are undercounted. The default window
+  therefore ends 2025-06-30 (`00_data_completeness.png` shows why).
+- `Incident Date` is blank or year-only (`2023-__-__`) for ~1.9% of rows, and has a few pre-2000 dates.
 Options: `--freq` (D, W, MS, QS), `--start/--end`, `--group-col` (e.g. borough), `--id-col` (count distinct complaints instead of rows).
 
-Figures are written to `output/`: line + rolling mean, scatter with trend, lag scatter, monthly
+Figures are written to `output/`: data completeness check, line + rolling mean, scatter with trend, lag scatter, monthly
 seasonal profile, classical decomposition, STL decomposition, ACF/PACF, grouped series, and an
 interactive Plotly HTML chart. An ADF stationarity test is printed.

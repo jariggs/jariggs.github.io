@@ -6,12 +6,21 @@ Police Officers" (dataset id 2mby-ccnw).
 
 Usage (command line):
     python ccrb_timeseries.py data/ccrb_complaints.csv
-    python ccrb_timeseries.py data/ccrb_complaints.csv --date-col "Incident Date" --freq MS
+    python ccrb_timeseries.py data/ccrb_complaints.csv --group-col "Borough Of Incident Occurrence"
+    python ccrb_timeseries.py data/ccrb_complaints.csv --date-col "Incident Date" --freq QS
+
+Data notes (export dated 2026-11-29, 143,019 rows, one row per complaint):
+  * Only CLOSED complaints are published, and investigations take months
+    (median ~125 days, 95% within ~500 days). Recent periods are therefore
+    undercounted; the default window ends 2025-06-30 for that reason.
+  * "CCRB Received Date" is complete and starts 2000-01; it is the default
+    time index. "Incident Date" is ~1.9% unusable (blank, or year-only values
+    such as "2023-__-__") and has stray pre-2000 dates.
 
 Usage (notebook / interactive):
     from ccrb_timeseries import *
     df = load_data("data/ccrb_complaints.csv")
-    ts = build_series(df, date_col="Incident Date", freq="MS")
+    ts = build_series(df, date_col="CCRB Received Date", freq="MS", end="2025-06-30")
     plot_decomposition(ts)
 
 Each step writes its figure to the output/ folder so the analysis can be
@@ -39,6 +48,17 @@ OUTPUT_DIR = Path(__file__).parent / "output"
 sns.set_theme(style="whitegrid", context="notebook")
 
 # Seasonal period that matches each resampling frequency
+# Column formats in the NYC Open Data CSV export
+DATE_FORMATS = {
+    "Incident Date": "%Y-%m-%d",
+    "CCRB Received Date": "%m/%d/%Y %I:%M:%S %p",
+    "Close Date": "%m/%d/%Y %I:%M:%S %p",
+    "As Of Date": "%Y%m%d",
+}
+DEFAULT_DATE_COL = "CCRB Received Date"
+DEFAULT_START = "2000-01-01"
+DEFAULT_END = "2025-06-30"  # later months still have many open (unpublished) cases
+
 PERIOD_FOR_FREQ = {"D": 7, "W": 52, "W-SUN": 52, "MS": 12, "ME": 12, "M": 12, "QS": 4, "QE": 4}
 
 
@@ -46,12 +66,18 @@ PERIOD_FOR_FREQ = {"D": 7, "W": 52, "W-SUN": 52, "MS": 12, "ME": 12, "M": 12, "Q
 # 1. Load and inspect
 # --------------------------------------------------------------------------- #
 def load_data(path: str | Path) -> pd.DataFrame:
-    """Read the CSV, tidy column names, and parse every date-like column."""
-    df = pd.read_csv(path, low_memory=False)
+    """Read the CSV, tidy column names, and parse the date columns."""
+    df = pd.read_csv(path, low_memory=False, dtype={"Precinct Of Incident Occurrence": "string"})
     df.columns = [c.strip() for c in df.columns]
     for col in df.columns:
-        if "date" in col.lower() or col.lower().endswith(("_dt", "time")):
+        if col in DATE_FORMATS:
+            df[col] = pd.to_datetime(df[col].astype("string"), format=DATE_FORMATS[col], errors="coerce")
+        elif "date" in col.lower():
             df[col] = pd.to_datetime(df[col], errors="coerce")
+    if {"CCRB Received Date", "Close Date"} <= set(df.columns):
+        df["Days To Close"] = (df["Close Date"] - df["CCRB Received Date"]).dt.days
+    if {"Incident Date", "CCRB Received Date"} <= set(df.columns):
+        df["Days To Report"] = (df["CCRB Received Date"].dt.normalize() - df["Incident Date"]).dt.days
     return df
 
 
@@ -73,7 +99,7 @@ def describe_data(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def find_date_columns(df: pd.DataFrame) -> list[str]:
-    return list(df.select_dtypes("datetime").columns)
+    return [c for c in df.select_dtypes("datetime").columns if c != "As Of Date"]
 
 
 # --------------------------------------------------------------------------- #
@@ -201,6 +227,31 @@ def plot_acf_pacf(ts: pd.Series, lags: int = 36):
     return _save(fig, "07_acf_pacf")
 
 
+def plot_completeness(df: pd.DataFrame, date_col: str, cutoff: str | None):
+    """Full monthly series plus time-to-close, to show where recent data is incomplete.
+
+    Only closed complaints are published, so months near the export date are
+    missing every case still under investigation.
+    """
+    monthly = df.dropna(subset=[date_col]).set_index(date_col).resample("MS").size()
+    fig, axes = plt.subplots(1, 2, figsize=(15, 4.5), gridspec_kw={"width_ratios": [2, 1]})
+    axes[0].plot(monthly.index, monthly.values, lw=1, color="#4C72B0")
+    if cutoff:
+        axes[0].axvline(pd.Timestamp(cutoff), color="#C44E52", ls="--", lw=1.5)
+        axes[0].axvspan(pd.Timestamp(cutoff), monthly.index.max(), color="#C44E52", alpha=0.1)
+        axes[0].text(pd.Timestamp(cutoff), monthly.max(), "excluded: many\ncases still open  ",
+                     color="#C44E52", va="top", ha="right", fontsize=9)
+    axes[0].set(title=f"All complaints per month by {date_col}", ylabel="Complaints")
+    days = df["Days To Close"].clip(upper=1000)
+    axes[1].hist(days, bins=50, color="#8DA0CB")
+    for q, ls in [(0.5, "-"), (0.95, "--")]:
+        v = df["Days To Close"].quantile(q)
+        axes[1].axvline(v, color="#333", ls=ls, lw=1, label=f"{int(q*100)}th pct: {v:.0f} days")
+    axes[1].set(title="Days from receipt to close", xlabel="Days (capped at 1000)", ylabel="Complaints")
+    axes[1].legend(frameon=False)
+    return _save(fig, "00_data_completeness")
+
+
 def plot_grouped(wide: pd.DataFrame, title: str = "Complaints by category"):
     fig, ax = plt.subplots(figsize=(12, 5))
     wide.plot(ax=ax, lw=1.5)
@@ -244,13 +295,20 @@ def run(path: str, date_col: str | None, freq: str, start: str | None, end: str 
     describe_data(df)
 
     date_cols = find_date_columns(df)
+    if date_col is None and DEFAULT_DATE_COL in df.columns:
+        date_col = DEFAULT_DATE_COL
+        print(f"Using date column: {date_col!r}")
     if date_col is None:
         if not date_cols:
             raise SystemExit("No date columns detected; pass --date-col.")
         date_col = date_cols[0]
         print(f"Using date column: {date_col!r} (others: {date_cols[1:]})")
 
+    if "Days To Close" in df.columns:
+        plot_completeness(df, date_col, end)
+
     ts = build_series(df, date_col, freq=freq, start=start, end=end, id_col=id_col)
+    print(f"Window: {ts.index.min():%Y-%m} to {ts.index.max():%Y-%m}, {len(ts)} periods")
     print(ts.describe())
 
     plot_line(ts)
@@ -264,7 +322,8 @@ def run(path: str, date_col: str | None, freq: str, start: str | None, end: str 
     plot_acf_pacf(ts)
     stationarity_test(ts)
     if group_col:
-        plot_grouped(build_grouped_series(df, date_col, group_col, freq),
+        in_window = df[df[date_col].between(start or "1900", end or "2100")]
+        plot_grouped(build_grouped_series(in_window, date_col, group_col, freq),
                      title=f"Complaints by {group_col}")
     interactive_line(ts, str(OUTPUT_DIR / "interactive_line.html"))
     ts.to_csv(OUTPUT_DIR / "series.csv")
@@ -273,10 +332,10 @@ def run(path: str, date_col: str | None, freq: str, start: str | None, end: str 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("csv")
-    p.add_argument("--date-col", help="date column to index on (default: first detected)")
+    p.add_argument("--date-col", help=f"date column to index on (default: {DEFAULT_DATE_COL!r})")
     p.add_argument("--freq", default="MS", help="D, W, MS (monthly, default), QS")
-    p.add_argument("--start", help="first date to include, e.g. 2000-01-01")
-    p.add_argument("--end", help="last date to include")
+    p.add_argument("--start", default=DEFAULT_START, help=f"first date to include (default {DEFAULT_START})")
+    p.add_argument("--end", default=DEFAULT_END, help=f"last date to include (default {DEFAULT_END})")
     p.add_argument("--group-col", help="category column to split by, e.g. borough")
     p.add_argument("--id-col", help="count distinct values of this ID column instead of rows")
     a = p.parse_args()
