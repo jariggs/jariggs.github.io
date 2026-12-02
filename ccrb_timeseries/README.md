@@ -29,6 +29,7 @@ python step16_model_E_equation.py           # model E equations (Fig. 23) and fu
 python step17_model_E_fit_plot.py           # model E fitted line over the raw data (Fig. 24)
 python step18_forecast_backtest.py          # rolling-origin forecast backtest of 6 models (Fig. 25; ~11 min with --rerun)
 python step19_forecast_model.py             # recommended forecasting model, equations, forecast to 31 Dec 2026 (Figs. 26-27)
+python presentation/build_presentation.py  # PowerPoint deck from the template (CCRB_TimeSeries_Presentation.pptx)
 ```
 
 ## Project decisions
