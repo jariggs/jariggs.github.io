@@ -27,6 +27,8 @@ python step14_spline_level.py               # spline level vs segments compariso
 python step15_overfitting_check.py          # overfitting check for model E vs A
 python step16_model_E_equation.py           # model E equations (Fig. 23) and full coefficient table
 python step17_model_E_fit_plot.py           # model E fitted line over the raw data (Fig. 24)
+python step18_forecast_backtest.py          # rolling-origin forecast backtest of 6 models (Fig. 25; ~11 min with --rerun)
+python step19_forecast_model.py             # recommended forecasting model, equations, forecast to 31 Dec 2026 (Figs. 26-27)
 ```
 
 ## Project decisions
@@ -40,3 +42,4 @@ python step17_model_E_fit_plot.py           # model E fitted line over the raw d
 | 5 | **Drop September-October 2026; the modelling series ends 31 August 2026** (`data/daily_series_model.csv`). | Complaints for recent incidents are still being filed: Oct 2026 averages 3.6/day vs. 8.2 in Oct 2025. |
 | 6 | **Use the log-scale (multiplicative) MSTL decomposition as the preferred decomposition** (Step 10, `data/decomposition_components_log.csv`). | Steps 9-11: its weekly and yearly effects stay stable in % as the level changes (swing-level correlation 0.50 vs 0.89 additive), it fits both cycles with a smooth trend, and its holiday effects match Step 4. The classical method's fixed pattern and moving-average trend fit worst. Limits: noise is count-like, not proportional, and factors are noisier at low counts - handled next with a count regression. |
 | 7 | **Model E is the preferred explanatory model: negative binomial with level segments + a 12-month spline, weekday (with a post-July-2020 change), 3 Fourier pairs, actual-date holidays, around-holiday terms and events** (Steps 12-15). | Step 14: best BIC (-173 vs segments), best out-of-sample MAE (3.38), well-calibrated intervals, two-thirds less residual autocorrelation, unchanged effects. Step 15: low overfitting risk for the effects; its out-of-sample edge over segments alone is negligible, so its fine month-to-month level wiggles (especially near change points) should not be interpreted. |
+| 8 | **For prediction, use the NB multiplier model (model E adapted for forecasting)**: recency-weighted negative binomial calendar multipliers x a recent level from the last 56 days (Steps 18-19). | Step 18 rolling-origin backtest (139 origins, 2016-2026): best at every horizon on MAE, RMSE and weekly/monthly totals, with well-calibrated 95% intervals; beats SARIMAX, LightGBM, ETS and seasonal naive. |

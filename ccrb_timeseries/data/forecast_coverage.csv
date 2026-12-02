@@ -1,0 +1,13 @@
+model,bucket,level,coverage,mean_width
+NB multiplier (model E adapted),1-7 days,80,0.8345,9.2878
+NB multiplier (model E adapted),1-7 days,95,0.9620,14.1912
+NB multiplier (model E adapted),8-28 days,80,0.8287,9.3131
+NB multiplier (model E adapted),8-28 days,95,0.9582,14.2155
+NB multiplier (model E adapted),29-91 days,80,0.8214,9.3400
+NB multiplier (model E adapted),29-91 days,95,0.9529,14.2491
+SARIMAX (log),1-7 days,80,0.7914,9.9120
+SARIMAX (log),1-7 days,95,0.9383,15.7279
+SARIMAX (log),8-28 days,80,0.7975,10.1142
+SARIMAX (log),8-28 days,95,0.9359,16.0719
+SARIMAX (log),29-91 days,80,0.7880,10.4316
+SARIMAX (log),29-91 days,95,0.9309,16.6079

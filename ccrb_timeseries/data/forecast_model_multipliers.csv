@@ -1,0 +1,37 @@
+,coefficient,multiplier
+weekday: Tue,0.23664,1.26699
+weekday: Wed,0.31320,1.36779
+weekday: Thu,0.29273,1.34009
+weekday: Fri,0.27669,1.31876
+weekday: Sat,0.19000,1.20925
+weekday: Sun,0.07418,1.07700
+yearly sin1,0.06247,1.06446
+yearly cos1,-0.05853,0.94315
+yearly sin2,-0.01477,0.98534
+yearly cos2,-0.01326,0.98683
+yearly sin3,0.02298,1.02324
+yearly cos3,-0.02402,0.97627
+holiday: Christmas Day,-0.65148,0.52127
+holiday: Christmas Eve,-0.59386,0.55219
+holiday: Columbus Day,-0.11758,0.88907
+holiday: Election Day,-0.10492,0.90040
+holiday: Halloween,0.01144,1.01150
+holiday: Independence Day,0.50664,1.65971
+holiday: Juneteenth,-0.02167,0.97857
+holiday: Labor Day,0.40528,1.49972
+holiday: Lincoln's Birthday,-0.13395,0.87464
+holiday: Martin Luther King Jr. Day,0.24354,1.27576
+holiday: Memorial Day,0.08339,1.08696
+holiday: New Year's Day,0.29809,1.34728
+holiday: New Year's Eve,-0.29218,0.74663
+holiday: St. Patrick's Day,0.15111,1.16312
+holiday: Thanksgiving Day,-0.75943,0.46794
+holiday: Veterans Day,-0.04648,0.95458
+holiday: Washington's Birthday,0.06349,1.06555
+around: day before Thanksgiving,-0.37330,0.68846
+around: day after Thanksgiving,-0.23834,0.78793
+around: 5 July,0.34869,1.41720
+around: 26-30 December,-0.18935,0.82750
+event: 2020 protests (29 May-4 Jun),1.57021,4.80766
+event: anti-war protest 15 Feb 2003,1.43648,4.20588
+event: RNC 31 Aug 2004,1.02739,2.79377

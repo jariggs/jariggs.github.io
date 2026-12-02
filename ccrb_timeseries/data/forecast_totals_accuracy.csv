@@ -1,0 +1,7 @@
+model,monthly totals,weekly totals
+ETS (Holt-Winters),13.876,16.967
+LightGBM,12.495,16.217
+NB multiplier (model E adapted),10.349,14.143
+SARIMAX (log),11.974,15.908
+Seasonal naive,15.435,18.568
+Seasonal naive (4-week mean),13.251,16.587

@@ -213,8 +213,13 @@ MODELS = {"Seasonal naive": f_snaive, "Seasonal naive (4-week mean)": f_snaive4,
 # ---------------------------------------------------------------------------
 # 3. Run the backtest
 # ---------------------------------------------------------------------------
+# The full backtest takes about 11 minutes. If its results are already
+# saved, they are reused; run "python step18_forecast_backtest.py --rerun"
+# to recompute them.
+import os
+RERUN = "--rerun" in sys.argv or not os.path.exists("data/forecast_backtest.csv")
 rows, t0 = [], time.time()
-for k, o in enumerate(origins):
+for k, o in enumerate(origins if RERUN else []):
     H = min(HORIZON, n - o)
     for name, f in MODELS.items():
         out = f(o, H)
@@ -225,9 +230,13 @@ for k, o in enumerate(origins):
     if k % 20 == 0:
         print(f"  origin {k + 1}/{len(origins)} ({dates[o]:%Y-%m}), "
               f"{time.time() - t0:.0f}s", flush=True)
-bt = pd.DataFrame(rows)
-bt.to_csv("data/forecast_backtest.csv", index=False, float_format="%.3f")
-print(f"Backtest finished: {len(bt):,} forecasts in {time.time() - t0:.0f}s")
+if RERUN:
+    bt = pd.DataFrame(rows)
+    bt.to_csv("data/forecast_backtest.csv", index=False, float_format="%.3f")
+    print(f"Backtest finished: {len(bt):,} forecasts in {time.time() - t0:.0f}s")
+else:
+    bt = pd.read_csv("data/forecast_backtest.csv", parse_dates=["origin", "date"])
+    print(f"Loaded saved backtest: {len(bt):,} forecasts")
 
 # ---------------------------------------------------------------------------
 # 4. Accuracy by model and horizon
@@ -288,6 +297,18 @@ print(cov.pivot_table(index=["model", "level"], columns="bucket", values="covera
 # 6. Figure 25
 # ---------------------------------------------------------------------------
 order = accuracy[accuracy["bucket"] == "All horizons"].sort_values("MAE")["model"].tolist()
+
+# Noise floor for the test period: the MAE that would remain if the best
+# model's expected counts were exactly right, simulated from a negative
+# binomial with model E's dispersion (alpha = 0.0166). Counts were lower in
+# 2016-2026 than over the whole series, so this floor is lower than the
+# 3.3 found in Steps 13-15.
+_g = bt[bt["model"] == order[0]]
+_r = 1 / 0.0166
+_sim = stats.nbinom.rvs(_r, _r / (_r + _g["mean"].values[None, :]),
+                        size=(50, len(_g)), random_state=np.random.default_rng(7))
+FLOOR = np.abs(_sim - _g["mean"].values).mean()
+print(f"Noise floor for the 2016-2026 test period: MAE {FLOOR:.2f}")
 palette = {"Seasonal naive": "#d1d5db", "Seasonal naive (4-week mean)": "#9ca3af",
            "ETS (Holt-Winters)": "#93b4ef", "SARIMAX (log)": "#2a6fdb",
            "NB multiplier (model E adapted)": "#123a7a", "LightGBM": "#c2410c"}
@@ -303,10 +324,11 @@ for i, name in enumerate(order):
             for l in labels]
     a.bar(x + (i - len(order) / 2 + 0.5) * w, vals, width=w * 0.92,
           color=palette[name], label=name)
-a.axhline(3.27, color="#111827", linestyle="--", linewidth=1)
-a.text(2.45, 3.29, "noise floor (about 3.3)", fontsize=8, ha="right", va="bottom")
+a.axhline(FLOOR, color="#111827", linestyle="--", linewidth=1)
+a.text(2.45, FLOOR + 0.02, f"noise floor for 2016-2026 (about {FLOOR:.1f})",
+       fontsize=8, ha="right", va="bottom")
 a.set_xticks(x, ["1-7 days ahead", "8-28 days ahead", "29-91 days ahead"])
-a.set_ylim(3, None)
+a.set_ylim(2.6, None)
 a.set_ylabel("MAE (incidents per day)")
 a.set_title("(a) Forecast error by horizon (lower = better)", loc="left", fontsize=11)
 a.legend(frameon=False, fontsize=8.5, loc="upper left")
@@ -317,7 +339,7 @@ for name in order:
         lambda g: (g["observed"] - g["mean"]).abs().mean())
     a.plot(s.index, s.rolling(7, center=True, min_periods=1).mean(),
            color=palette[name], linewidth=2, label=name)
-a.axhline(3.27, color="#111827", linestyle="--", linewidth=1)
+a.axhline(FLOOR, color="#111827", linestyle="--", linewidth=1)
 a.set_xlabel("Days ahead")
 a.set_ylabel("MAE (7-day smoothed)")
 a.set_title("(b) Forecast error by days ahead", loc="left", fontsize=11)
@@ -332,10 +354,11 @@ for i, name in enumerate(names_cov):
         a.text(xi, v + 0.4, f"{v:.1f}", ha="center", fontsize=8.5)
 a.axhline(95, color="#111827", linestyle="--", linewidth=1)
 a.set_xticks(x, ["1-7 days ahead", "8-28 days ahead", "29-91 days ahead"])
-a.set_ylim(75, 100)
+a.set_ylim(75, 101)
 a.set_ylabel("Days inside the 95% interval (%)")
 a.set_title("(c) 95% interval coverage (dashed = target)", loc="left", fontsize=11)
-a.legend(frameon=False, fontsize=8.5, loc="lower left")
+a.legend(frameon=True, facecolor="white", edgecolor="none", fontsize=8.5,
+         loc="lower right", framealpha=1)
 
 a = fig.add_subplot(gs[1, 1])                 # example forecast
 best = order[0]
@@ -349,12 +372,12 @@ hist = y[ex_origin - pd.Timedelta(days=42):g["date"].max()]
 a.scatter(hist.index, hist.values, s=10, color="#6b7280", zorder=3, label="Observed")
 a.axvline(ex_origin, color="#111827", linestyle=":", linewidth=1)
 a.text(ex_origin, a.get_ylim()[1] * 0.95, " forecast made", fontsize=8.5)
-a.set_ylim(0, None)
+a.set_ylim(0, a.get_ylim()[1] * 1.3)
 a.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%Y"))
 a.set_ylabel("Incidents per day")
 a.set_title(f"(d) Example: 91-day forecast from {pd.Timestamp(ex_origin):%d %b %Y}",
             loc="left", fontsize=11)
-a.legend(frameon=False, fontsize=8.5, loc="upper right")
+a.legend(frameon=False, fontsize=8.5, loc="upper right", ncol=3)
 
 for a in fig.axes:
     a.spines[["top", "right"]].set_visible(False)
