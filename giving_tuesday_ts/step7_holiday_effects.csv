@@ -1,0 +1,19 @@
+holiday,group,start,n_exposed,pct_yes_exposed,pct_yes_unexposed,difference_pts,z,p,significant_bonferroni
+Martin Luther King Jr. Day,Federal,2026-01-19,102,23.53,21.07,2.46,0.6,0.547,False
+Washington's Birthday,Federal,2026-02-16,100,26.0,21.07,4.93,1.19,0.232,False
+Ash Wednesday,Christian,2026-02-18,98,23.47,21.07,2.4,0.58,0.565,False
+Ramadan,Muslim,2026-02-18,508,22.05,21.07,0.98,0.51,0.608,False
+Eid al-Fitr,Muslim,2026-03-20,101,24.75,21.07,3.68,0.9,0.37,False
+Passover,Jewish,2026-04-02,365,22.19,21.07,1.12,0.51,0.613,False
+Good Friday,Christian,2026-04-03,194,25.26,21.07,4.19,1.4,0.162,False
+Easter Sunday,Christian,2026-04-05,194,25.26,21.07,4.19,1.4,0.162,False
+Memorial Day,Federal,2026-05-25,163,20.86,21.07,-0.21,-0.07,0.948,False
+Eid al-Adha,Muslim,2026-05-27,190,22.11,21.07,1.04,0.34,0.732,False
+Juneteenth National Independence Day,Federal,2026-06-19,195,16.92,21.07,-4.15,-1.4,0.163,False
+Independence Day,Federal,2026-07-03,198,18.18,21.07,-2.89,-0.98,0.328,False
+Labor Day,Federal,2026-09-07,188,20.74,21.07,-0.33,-0.11,0.914,False
+Rosh Hashanah,Jewish,2026-09-12,191,17.28,21.07,-3.79,-1.26,0.206,False
+Yom Kippur,Jewish,2026-09-21,185,18.92,21.07,-2.15,-0.71,0.481,False
+Columbus Day,Federal,2026-10-12,236,23.31,21.07,2.23,0.82,0.412,False
+Diwali,Hindu,2026-11-08,190,17.37,21.07,-3.7,-1.23,0.219,False
+Veterans Day,Federal,2026-11-11,184,18.48,21.07,-2.59,-0.85,0.397,False

@@ -1,0 +1,10 @@
+test,term,odds_ratio,ci_low,ci_high,p,effect_pts
+A. Weekly quasi-binomial (any holiday),share_exposed,0.9477,0.7994,1.1234,0.5357,
+A. Weekly quasi-binomial (federal vs religious),share_exposed_federal,0.8814,0.7024,1.106,0.2756,
+A. Weekly quasi-binomial (federal vs religious),share_exposed_religious,0.9856,0.809,1.2007,0.8853,
+B. SARIMAX AR(1) (pct points),share_exposed_federal,,-8.5678,4.8298,0.5845,-1.869
+B. SARIMAX AR(1) (pct points),share_exposed_religious,,-4.5516,3.9387,0.8875,-0.3064
+C. Week-FE logit (any holiday),exp_any,1.0954,0.8105,1.4805,0.5533,
+C. Week-FE logit (federal vs religious),exp_federal,1.3444,0.9988,1.8097,0.0509,
+C. Week-FE logit (federal vs religious),exp_religious,0.8838,0.6107,1.279,0.5125,
+C. Week-FE logit (Step 5 set (narrow)),exp_narrow,1.3323,0.9922,1.7888,0.0564,

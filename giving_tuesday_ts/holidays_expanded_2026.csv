@@ -1,0 +1,20 @@
+holiday,group,start,end,days,religious,event
+Martin Luther King Jr. Day,Federal,2026-01-19,2026-01-19,1,0,Martin Luther King Jr. Day
+Washington's Birthday,Federal,2026-02-16,2026-02-16,1,0,Washington's Birthday
+Ash Wednesday,Christian,2026-02-18,2026-02-18,1,1,Ash Wednesday
+Ramadan,Muslim,2026-02-18,2026-03-19,30,1,Ramadan
+Eid al-Fitr,Muslim,2026-03-20,2026-03-20,1,1,Eid al-Fitr
+Passover,Jewish,2026-04-02,2026-04-09,8,1,Passover
+Good Friday,Christian,2026-04-03,2026-04-03,1,1,Good Friday
+Easter Sunday,Christian,2026-04-05,2026-04-05,1,1,Easter Sunday
+Memorial Day,Federal,2026-05-25,2026-05-25,1,0,Memorial Day
+Eid al-Adha,Muslim,2026-05-27,2026-05-27,1,1,Eid al-Adha
+Juneteenth National Independence Day,Federal,2026-06-19,2026-06-19,1,0,Juneteenth National Independence Day
+Independence Day (observed),Federal,2026-07-03,2026-07-03,1,0,Independence Day
+Independence Day,Federal,2026-07-04,2026-07-04,1,0,Independence Day
+Labor Day,Federal,2026-09-07,2026-09-07,1,0,Labor Day
+Rosh Hashanah,Jewish,2026-09-12,2026-09-13,2,1,Rosh Hashanah
+Yom Kippur,Jewish,2026-09-21,2026-09-21,1,1,Yom Kippur
+Columbus Day,Federal,2026-10-12,2026-10-12,1,0,Columbus Day
+Diwali,Hindu,2026-11-08,2026-11-08,1,1,Diwali
+Veterans Day,Federal,2026-11-11,2026-11-11,1,0,Veterans Day
