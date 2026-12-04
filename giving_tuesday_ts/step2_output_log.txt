@@ -1,0 +1,78 @@
+Duplicate respondent IDs (pmid): 0
+Missing Q11 answers: 0
+Language values: <StringArray>
+['English']
+Length: 1, dtype: str
+Respondents per week:
+ count     45.000000
+mean     174.511111
+std       44.588330
+min      100.000000
+25%      103.000000
+50%      200.000000
+75%      202.000000
+max      204.000000
+Name: count, dtype: float64
+LOI missing by week:
+ qtaWeek
+190    200
+Name: LOI, dtype: int64
+LOI < 4 minutes: 70 | LOI > 120 minutes: 53
+Weight mean by week (min, max): [1.0, 1.0]
+qtaAge: largest weekly share range across categories = 0.061
+qtaRegion: largest weekly share range across categories = 0.105
+hGender - *** gender: largest weekly share range across categories = 0.052
+  asked weeks 175-186: 11 column(s), e.g. Q12B_19 - Within just the past 7 days , which of t
+  asked weeks 175-199: 5 column(s), e.g. Q1D - Would you say you are living in a...?
+  asked weeks 175-219: 8 column(s), e.g. Q13BB - To some other organized or structured comm
+  asked weeks 176-183: 1 column(s), e.g. Q12B_19_other - Within just the past 7 days , whic
+  asked weeks 177-219: 5 column(s), e.g. Q15D_1 - Which of these explains why you used cred
+  asked weeks 178-219: 3 column(s), e.g. Q13BD - To a political party, any political advoca
+  asked weeks 187-219: 24 column(s), e.g. Q12B_22 - Within just the past 7 days , which of t
+  asked weeks 200-219: 6 column(s), e.g. Q11ii - In the past month , have you helped a stra
+  asked weeks 213-219: 2 column(s), e.g. Q63Oct - Do you agree or disagree with each of the
+  asked weeks 217-219: 1 column(s), e.g. Q24New_9 - Which of the following efforts or cause
+Overall % yes = 23.316%; Bonferroni |z| cut-off = 3.26
+        week_start    n  yes         p         z
+qtaWeek                                         
+186     2026-03-30  102   37  0.362745  3.095127
+189     2026-04-20  202   33  0.163366 -2.345894
+191     2026-05-04  201   63  0.313433  2.691482
+208     2026-08-31  201   59  0.293532  2.024240
+215     2026-10-19  200   68  0.340000  3.573327
+Dispersion (chi2, df, p) all weeks : (np.float64(71.1), 44, np.float64(0.006))
+                        weeks <187 : (np.float64(13.6), 11, np.float64(0.253))
+                        weeks >=187: (np.float64(57.3), 32, np.float64(0.004))
+Pre/post sample-size change z-test: (np.float64(0.38680899533722923), np.float64(0.6988976173119141))
+Linear trend: 0.029 pts/week, p = 0.54
+ACF lags 0-6: [ 1.    0.07 -0.07 -0.1   0.21  0.21  0.03]
+    lb_stat  lb_pvalue
+1  0.203466   0.651938
+4  3.270406   0.513635
+8  8.496962   0.386489
+Weighted - unweighted (pts): {'count': 45.0, 'mean': 0.38, 'std': 0.59, 'min': -0.83, '25%': 0.05, '50%': 0.32, '75%': 0.52, 'max': 1.84}
+qtaWeek                                       186  189  191  208  215
+Made a financial donation to a registered ch  3.1 -1.7  1.9  1.4  2.6
+Gave money to some other organized or struct -0.3 -0.4  0.8  1.6  2.8
+Gave money to someone (other than in your fa -1.8 -1.2  1.1  1.9  1.1
+Gave things other than money (such as food,  -1.0 -1.8  1.6  1.8  1.7
+Volunteered your time to or served a registe  1.5 -0.9  1.8  0.3  1.6
+Volunteered your time for some other organiz -0.4  0.0  0.0  1.2  2.0
+Volunteered your time to help support someon -1.6 -0.5  0.5  1.0  0.2
+Recommended, encouraged others, endorsed, or  0.0 -1.1  1.3 -0.1  1.0
+Made a financial contribution to a political -0.9 -0.7 -0.1  0.8  1.0
+Other (starting week 56)                     -1.2  0.8  0.4 -0.4  0.3
+Contradictions: 238 of 1831 Yes answers
+Contradiction rate pre/post week 187: (np.float64(-2.7762810507590534), np.float64(0.005498465517296286))
+Charity amount > total amount given: 215
+Charity amount distribution ($): {'count': 1593.0, 'mean': 198.0, 'std': 1015.0, 'min': 1.0, '50%': 50.0, '90%': 349.0, '99%': 2000.0, 'max': 35000.0}
+Share of interviews on day 5+ (weeks 175-202 vs 203-219): 0.161 0.037
+               mean  size
+field_day                
+0          0.239257  1722
+1          0.244537  1922
+2          0.235987  1784
+3          0.218969  1571
+4          0.215457   854
+Chi-square, fieldwork day vs Q11: (np.float64(5.095561577803958), np.float64(0.27763207563840686))
+Saved step2_weekly_diagnostics.csv and fig_q11_pchart.png
