@@ -60,7 +60,7 @@ df = df[df["valid"]]
 # 6. Aggregate by survey week
 #    Week start date = the Monday of the week in which fielding began.
 #    (Fielding normally starts Monday; in weeks 205 and 214 it began on a
-#    Tuesday after a Monday holiday, so we normalise to Monday to keep an
+#    Tuesday -- week 214 after the Columbus Day holiday -- so we normalise to Monday to keep an
 #    evenly spaced weekly index, which time series models require.)
 # ---------------------------------------------------------------------------
 weekly = (
