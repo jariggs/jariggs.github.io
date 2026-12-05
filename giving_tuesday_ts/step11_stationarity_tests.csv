@@ -1,0 +1,11 @@
+series,test,setting,statistic,p_value,lags,nobs,crit_5pct,conclusion
+Remainder,ADF,AIC,-5.7119,0.0,2,42,-2.9333,stationary
+Remainder,ADF,BIC,-7.0606,0.0,0,44,-2.9299,stationary
+Remainder,ADF,0 lags,-7.0606,0.0,0,44,-2.9299,stationary
+Remainder,ADF,4 lags,-2.9461,0.0402,4,40,-2.9371,stationary
+Remainder,KPSS,auto lags,0.0939,0.1,11,45,0.463,stationary
+Original % Yes,ADF,AIC,-6.1619,0.0,0,44,-2.9299,stationary
+Original % Yes,ADF,BIC,-6.1619,0.0,0,44,-2.9299,stationary
+Original % Yes,ADF,0 lags,-6.1619,0.0,0,44,-2.9299,stationary
+Original % Yes,ADF,4 lags,-1.9716,0.2992,4,40,-2.9371,unit root not rejected
+Original % Yes,KPSS,auto lags,0.0942,0.1,2,45,0.463,stationary
