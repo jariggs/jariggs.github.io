@@ -1,0 +1,35 @@
+7,853 respondents, 45 weeks, 361 columns
+Items tested: 179 | weekly series: 383
+Items whose level differs between questionnaire versions (q < 0.05): 8 of 173
+verdict
+No seasonal signal                                             173
+Time-of-year variation (explained by design change / trend)      6
+Name: count, dtype: int64
+group               verdict                                                    
+Respondent profile  No seasonal signal                                              18
+                    Time-of-year variation (explained by design change / trend)      2
+Survey question     No seasonal signal                                             155
+                    Time-of-year variation (explained by design change / trend)      4
+dtype: int64
+                                                            group                                                                                                  strongest_series  monthly_range peak_month low_month  q_month  q_season  q_month_adj  q_cycle4  q_cycle13                                                      verdict
+column                                                                                                                                                                                                                                                                                                                                   
+Q51 - Thinking about the next 12 months , do      Survey question                                                                                             share: About the same         0.1634        Oct       Feb   0.1532    0.0094          1.0       1.0     1.0000  Time-of-year variation (explained by design change / trend)
+ethnie_1 - Which one or more groups do you fe  Respondent profile                                                                                           share: African American         0.0855        Oct       Mar   0.1381    0.0281          1.0       1.0     1.0000  Time-of-year variation (explained by design change / trend)
+Q21B_9 - In the past 7 days, have you done an     Survey question  share: Participated in civil disobedience or legal action against policy, people or laws which you disagree with         0.0332        Nov       Jan   0.3495    0.0364          1.0       1.0     1.0000  Time-of-year variation (explained by design change / trend)
+Q11 - Made a financial contribution to a poli     Survey question                                                                                                    share: Oui Yes         0.0805        Nov       Jan   0.2614    0.0364          1.0       1.0     1.0000  Time-of-year variation (explained by design change / trend)
+Q11 - Gave things other than money (such as f     Survey question                                                                                                    share: Oui Yes         0.0608        Jan       Apr   0.3495    0.0379          1.0       1.0     0.9817  Time-of-year variation (explained by design change / trend)
+qtaAge                                         Respondent profile                                                                                                    share: age5064         0.0338        Apr       Mar   0.3495    0.0471          1.0       1.0     1.0000  Time-of-year variation (explained by design change / trend)
+             tested  raw_p_lt_0.05  expected_by_chance  q_lt_0.05
+p_month         179             24                 9.0          0
+p_season        179             42                 9.0          6
+p_month_adj     179              4                 9.0          0
+p_cycle4        179              7                 9.0          0
+p_cycle13       168              2                 8.4          0
+p_regime        173             40                 8.6          8
+  p_month      24/179 raw p<0.05, binomial p = 0.0000
+  p_season     42/179 raw p<0.05, binomial p = 0.0000
+  p_month_adj  4/179 raw p<0.05, binomial p = 0.9803
+  p_cycle4     7/179 raw p<0.05, binomial p = 0.7956
+  p_cycle13    2/168 raw p<0.05, binomial p = 0.9982
+  p_regime     40/173 raw p<0.05, binomial p = 0.0000
+Saved step12_seasonality_scan.csv, step12_seasonality_series.csv, fig_step12_pvalue_histograms.png, fig_step12_flagged_items.png
