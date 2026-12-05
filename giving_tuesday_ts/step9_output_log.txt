@@ -1,0 +1,12 @@
+Spread-level slope, all weeks      : 3.68 (p = 0.001)
+Spread-level slope, outliers removed: 3.39 (p = 0.065)
+Binomial benchmark elasticity (15% -> 30%): 0.36
+Box-Cox lambda (MLE): -1.09
+Guerrero lambda, block  4: all weeks -1.00 | outliers removed -1.00
+Guerrero lambda, block 13: all weeks -1.00 | outliers removed -1.00
+ period          model     sse  rmse_pts  seasonal_range_pts  seasonal_strength  perm_p  resid_vs_level_rho  resid_vs_level_p  ljung_box_p_lag8
+      4       additive 532.171     3.603               2.129              0.046   0.723               0.284             0.072             0.079
+      4 multiplicative 533.189     3.606               2.106              0.047   0.699               0.305             0.053             0.078
+     13       additive 271.797     2.870               8.894              0.474   0.241               0.037             0.839             0.808
+     13 multiplicative 256.487     2.788               8.621              0.476   0.222               0.078             0.665             0.840
+Saved step9_decomposition_check.csv and fig_q11_additive_vs_multiplicative.png
