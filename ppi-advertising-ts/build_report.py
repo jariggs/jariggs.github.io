@@ -499,5 +499,135 @@ bullets([
     "and use bootstrapped or non-normal prediction intervals because of the heavy-tailed residuals.",
 ])
 
+# ---- Step 6 ----
+doc.add_heading("Step 6: Forecasting Models: Random Walk with Drift, ARIMA(p,1,q), Damped Trend", 1)
+doc.add_paragraph(
+    "Step 5 showed that seasonality adds nothing, so three non-seasonal models are fitted to the raw series:")
+bullets([
+    "Random walk with drift, ARIMA(0,1,0) with a constant: next month = this month + average monthly change. "
+    "Suggested by Step 3, where the differenced series looked like white noise.",
+    "ARIMA(p,1,q) with drift: adds autoregressive (p) and moving-average (q) terms to the differenced series. "
+    "The order was chosen by AIC over p, q = 0 to 3 using only the training data (to October 2024), so the "
+    "hold-out period did not influence the choice. The winner was ARIMA(0,1,2).",
+    "Damped trend, Holt's method ETS(A,Ad,N): exponential smoothing of the level and slope, with the slope "
+    "shrinking toward zero over the forecast horizon so forecasts flatten out.",
+])
+doc.add_paragraph(
+    "Evaluation covers residual diagnostics, information criteria, a fixed 24-month hold-out, rolling-origin "
+    "forecasts at 1, 3, 6 and 12 months, Diebold-Mariano tests of whether accuracy differences are "
+    "statistically significant, and how often the prediction intervals actually contain the outcome.")
+doc.add_heading("Code (step06_forecast_models.py)", 2)
+code_block(doc, open("step06_forecast_models.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run("step06_forecast_models.py"))
+doc.add_heading("Figures", 2)
+figure("figures/fig13_model_residuals.png",
+       "Figure 13. One-step residuals (left) and their autocorrelation (right) for each model.")
+figure("figures/fig14_model_holdout.png",
+       "Figure 14. 24-month hold-out forecasts with 95% prediction intervals. The RW + drift line lies almost "
+       "exactly under the ARIMA(0,1,2) line.")
+figure("figures/fig15_rmse_by_horizon.png",
+       "Figure 15. Rolling-origin RMSE by forecast horizon for the full window (left) and after the "
+       "2021-2022 surge (right).")
+figure("figures/fig16_final_forecast.png",
+       "Figure 16. 12-month forecast (Nov 2026 to Oct 2027) from the recommended random walk with drift, "
+       "with 80% and 95% intervals; the other two models are shown as dashed lines.")
+
+doc.add_heading("Summary Tables", 2)
+doc.add_paragraph("Fitted models (full sample):")
+table(["Model", "Key estimates", "Ljung-Box p (12)", "Residual std"], [
+    ["RW + drift", "drift = 0.146 points/month", "0.703", "0.586"],
+    ["ARIMA(0,1,2) + drift", "drift = 0.146; MA1 = -0.006; MA2 = 0.116", "0.985", "0.582"],
+    ["Damped trend", "alpha = 0.986; beta = 0.032; phi = 0.980", "0.715", "0.589"],
+])
+doc.add_paragraph("Information criteria, common basis (lower is better):")
+table(["Model", "k", "AIC", "AICc", "BIC"], [
+    ["RW + drift", "2", "-398.3", "-398.2", "-390.4"],
+    ["ARIMA(0,1,2) + drift", "4", "-399.1", "-399.0", "-383.4"],
+    ["Damped trend", "6", "-383.9", "-383.7", "-360.3"],
+])
+doc.add_paragraph("Fixed 24-month hold-out (train to Oct 2024, test Nov 2024 to Oct 2026):")
+table(["Model", "MAE (MAD)", "MSE (MSD)", "RMSE", "MAPE %"], [
+    ["RW + drift", "1.423", "2.253", "1.501", "0.929"],
+    ["ARIMA(0,1,2) + drift", "1.460", "2.369", "1.539", "0.953"],
+    ["Damped trend", "1.078", "1.350", "1.162", "0.704"],
+    ["Combination (RW + damped)", "1.251", "1.755", "1.325", "0.817"],
+])
+doc.add_paragraph("Rolling-origin RMSE, origins Nov 2021 onward (MAE, MSE and MAPE are in the output):")
+table(["Model", "h = 1", "h = 3", "h = 6", "h = 12"], [
+    ["RW + drift", "0.607", "1.207", "1.405", "1.438"],
+    ["ARIMA(0,1,2) + drift", "0.772", "1.388", "1.589", "1.632"],
+    ["Damped trend", "0.753", "1.458", "1.827", "2.267"],
+    ["Combination (RW + damped)", "0.673", "1.319", "1.580", "1.756"],
+])
+doc.add_paragraph("Rolling-origin RMSE, origins Jan 2023 onward:")
+table(["Model", "h = 1", "h = 3", "h = 6", "h = 12"], [
+    ["RW + drift", "0.377", "0.515", "0.747", "0.870"],
+    ["ARIMA(0,1,2) + drift", "0.382", "0.528", "0.764", "0.883"],
+    ["Damped trend", "0.382", "0.552", "0.855", "1.017"],
+    ["Combination (RW + damped)", "0.379", "0.529", "0.788", "0.900"],
+])
+doc.add_paragraph("Prediction-interval coverage, rolling origin Nov 2021 onward (targets 80% and 95%):")
+table(["Model", "80% at h=1", "95% at h=1", "80% at h=12", "95% at h=12"], [
+    ["RW + drift", "88.1", "94.9", "95.8", "95.8"],
+    ["ARIMA(0,1,2) + drift", "89.8", "94.9", "95.8", "95.8"],
+    ["Damped trend", "88.1", "94.9", "91.7", "95.8"],
+])
+
+doc.add_heading("Findings", 2)
+doc.add_paragraph("Model fit")
+bullets([
+    "All three models leave white-noise residuals (Ljung-Box p > 0.25), so each captures the autocorrelation "
+    "in the data. Residuals remain very heavy-tailed for all three because of the 2000, 2020 and 2021-2022 shocks.",
+    "ARIMA(0,1,2) adds almost nothing to the random walk: the MA1 coefficient is essentially zero and MA2 is "
+    "small (0.116). On the training data its AIC was only 1.5 points better than ARIMA(0,1,0), within the "
+    "range usually treated as no real difference.",
+    "The damped-trend model's level smoothing parameter (0.986) is close to 1, so it also behaves much like a "
+    "random walk, but with a slope that adapts to recent growth and then fades out (phi = 0.98).",
+    "Information criteria: ARIMA(0,1,2) has a marginally lower AIC (-399.1 against -398.3), but BIC, which "
+    "penalises extra parameters more, clearly prefers the random walk with drift (-390.4 against -383.4). "
+    "The damped trend is last on all criteria.",
+])
+doc.add_paragraph("Forecast accuracy")
+bullets([
+    "Fixed hold-out: the damped trend wins clearly (RMSE 1.16 against 1.50 for the random walk). Price growth "
+    "slowed after October 2024, and the damped trend's flattening forecast happened to match that.",
+    "Rolling origin: across 34 to 59 forecast origins, the random walk with drift has the lowest RMSE "
+    "at every horizon in both windows, and the lowest MAE and MAPE everywhere except 1 month ahead after "
+    "2023, where the damped trend is marginally lower (MAE 0.299 against 0.303). ARIMA(0,1,2) is a close second; the damped trend is worst, "
+    "especially at 12 months in the full window (RMSE 2.27 against 1.44) because its slope chased the 2022 "
+    "surge.",
+    "The rolling-origin results are the more reliable guide: they average over many starting points, whereas "
+    "the fixed hold-out is a single 24-month path that rewards whichever model's trend happened to match.",
+    "Diebold-Mariano tests find no statistically significant difference in accuracy between the random walk "
+    "and either alternative, except that ARIMA(0,1,2) is significantly worse at 6 months after 2023 (p = 0.045). "
+    "The other models never significantly beat the random walk.",
+    "An equal-weight average of the random walk and the damped trend falls between the two: it improves on the "
+    "random walk in the fixed hold-out but not in the rolling tests.",
+])
+doc.add_paragraph("Prediction intervals")
+bullets([
+    "The 95% intervals contain the outcome about 95% of the time over the full window, which looks right, but "
+    "for the wrong reason: they are too wide in calm periods (100% coverage after January 2023) and only "
+    "cover the shock months because the shocks inflate the estimated variance.",
+    "The 80% intervals are too wide (88% to 96% coverage instead of 80%). Narrower, more realistic intervals "
+    "would come from bootstrapping residuals or estimating the variance on recent, calmer data.",
+])
+doc.add_paragraph("Recommendation for prediction")
+bullets([
+    "Primary model: random walk with drift. It is the simplest model, has the best BIC, is the most accurate "
+    "in the rolling-origin tests (lowest RMSE at every horizon), and no alternative beats it significantly. Its 12-month "
+    "forecast is 156.5 in October 2027 (95% interval 152.6 to 160.5), about 1.1% above October 2026.",
+    "ARIMA(0,1,2) is not worth its extra complexity: its forecasts are almost identical to the random walk "
+    "and slightly less accurate.",
+    "Damped trend as a scenario check: use it when there is reason to expect growth to slow, as happened in "
+    "2025-2026. Its 12-month forecast is lower (155.7 in October 2027) and gives a useful lower-growth "
+    "scenario alongside the random walk.",
+    "Caveat: the drift (0.146 points per month) is a full-sample average that includes the 2021-2022 surge. "
+    "If that surge was a one-off methodology change, the drift may overstate future growth. Estimating the "
+    "drift on post-2022 data only, or adding an intervention term for the surge, would be a sensible "
+    "refinement, along with bootstrapped prediction intervals.",
+])
+
 doc.save("PPI_Advertising_TimeSeries.docx")
 print("saved")
