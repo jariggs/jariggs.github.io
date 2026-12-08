@@ -71,5 +71,21 @@ for t in [
 ]:
     doc.add_paragraph(t, style="List Bullet")
 
+# ---- Step 2 ----
+doc.add_heading("Step 2: Annotated Line Plot", 1)
+doc.add_paragraph(
+    "This step redraws the series as a line and marks the features noted in Step 1: "
+    "the long-run trend, the main step jumps, the 2007-2011 stall and 2009 dip, the 2020 "
+    "decline, and the 2021-2022 break (the July 2021 change to three-decimal values, the "
+    "October 2021 low and the rise to about 149 by mid-2022).")
+doc.add_heading("Code (step02_lineplot_annotated.py)", 2)
+code_block(doc, open("step02_lineplot_annotated.py").read())
+subprocess.run([sys.executable, "step02_lineplot_annotated.py"], env={"MPLBACKEND": "Agg", "PATH": ""}, check=True)
+doc.add_heading("Figure 2", 2)
+doc.add_picture("figures/fig02_lineplot_annotated.png", width=Inches(6.5))
+cap = doc.add_paragraph("Figure 2. Line plot of the monthly PPI for advertising agencies with key features marked. "
+    "Red points mark individual months; shaded bands mark periods; the dotted line marks July 2021.")
+cap.runs[0].italic = True
+
 doc.save("PPI_Advertising_TimeSeries.docx")
 print("saved")
