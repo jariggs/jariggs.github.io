@@ -452,5 +452,120 @@ fill(ph(s, 11).text_frame, bullets=False, paras=[
 ])
 notes(s, "Close with the planning baseline and the main limitations.")
 
+# ---------------------------------------------------------------- Speaker notes (talk track for every slide)
+NOTES = {
+0: """Good morning. Today I'll walk through a time series analysis of what advertising agencies charge for their services, using the U.S. Producer Price Index, and give a forecast through October 2027.
+
+The goal is practical: a reliable baseline for budgeting agency fees, and an honest sense of how uncertain that baseline is.
+
+Everything shown here is reproducible. The annotated Python code and full output are in the accompanying Word report.""",
+1: """If you remember one slide, make it this one.
+
+First, prices rise slowly and steadily. The index is up about 55% since 1995, but the underlying pace today is just under 1% a year.
+
+Second, month-to-month changes are essentially random. Because of that, the simplest model, a random walk with drift, beat seven more complex alternatives.
+
+Third, the 2021-22 jump was a one-off step, not faster growth. Treating it that way cut the growth estimate by about 20% and made the forecasts more accurate.
+
+Bottom line: we expect the index at about 156.2 in October 2027, up 0.9%, with a 95% range of 153.6 to 159.0.""",
+2: """Let's start with the data itself: what it measures and what it looks like over 31 years.""",
+3: """The series is the Bureau of Labor Statistics Producer Price Index for advertising agencies, NAICS 541810, downloaded from FRED.
+
+It measures the prices agencies charge for their services. It does not measure media costs paid to publishers or platforms.
+
+We have 377 monthly observations from June 1995 to October 2026 with no gaps. The index starts at 100 and ends at 154.8, so prices rose about 55% in total, or roughly 1.4% a year on average.
+
+On the chart, notice the pattern: long flat stretches, steady climbs, and a few sharp jumps. The biggest is the step up in late 2021 and early 2022, which will matter a lot later. The series is not seasonally adjusted, so we checked for seasonality ourselves.""",
+4: """Three episodes stand out in 31 years.
+
+A: October 2000, up 3.1% in one month. This was the peak of the 2000 advertising boom. U.S. ad spending grew about 13% that year, helped by dot-com advertisers, the presidential election and the Sydney Olympics.
+
+B: January 2020, down 1.6%. BLS listed it among that month's declines without a stated cause. It came before COVID-19, and pandemic-era weakness followed.
+
+C: October 2021 to February 2022, a dip of 3.4 points and then a rise of 13 points. BLS reorganised the industry's sub-indexes at this time, and it coincided with a record advertising rebound of about 22% in 2021 and broad inflation.
+
+An important caveat: these are context, not proven causes. BLS does not publish reasons for individual index moves. Episode C is the one we model explicitly, because it is recent and large.""",
+5: """Next, the statistical properties of the series. These decide which kinds of model are appropriate.""",
+6: """We ran two complementary tests. The ADF test starts by assuming the series is non-stationary. The KPSS test starts by assuming it is stationary. Using both protects against a misleading single result.
+
+In levels, the series is clearly not stationary. The ACF on the left decays very slowly, the classic signature of a trending series.
+
+After one difference, which is simply the month-to-month change, both tests agree the series is stationary. The Ljung-Box test, with p = 0.72, finds no autocorrelation left. The right-hand chart shows almost every bar inside the band.
+
+In plain terms, monthly changes are random noise around a small positive average. That is a random walk with drift, and it means the best forecast for next month is this month plus the average monthly increase.""",
+7: """We decomposed the series three ways: STL, classical moving-average and ETS. All three tell the same story.
+
+The trend explains nearly everything. Trend strength is 0.998 on a 0-to-1 scale.
+
+Seasonal strength is only 0.03. The seasonal swing is under about a third of a point a year, compared with a 55-point rise. There is a slight tendency for prices to rise in January, consistent with annual fee resets, but it is too small to matter for forecasting.
+
+The remainder panel on the right shows where the shocks are: around 2000-2001 and, most clearly, 2021-22.""",
+8: """Each method has its place.
+
+STL uses local regression, lets the seasonal pattern change over time, and can down-weight outliers. It is best for exploring the data and spotting unusual points.
+
+Classical decomposition is the simplest and most transparent, and is best when the seasonal pattern is stable.
+
+ETS is a full statistical model with forecasts and prediction intervals, so it is best for forecasting and comparing model structures.
+
+We turned each into a forecaster and tested them on hold-out data, rolling forecasts and AIC/BIC. None beat a plain random walk with drift. Seasonality added noise rather than signal, so the forecasting models that follow are non-seasonal.""",
+9: """Now the forecasting models: how we tested them, and two improvements that made the final model better.""",
+10: """This is the head-to-head comparison. All eight models were tested the same way: forecasts made from 33 monthly starting points between January 2024 and September 2026, then compared with what actually happened.
+
+The light bars are one month ahead. Every model is within about 0.08 index points of the others, so for next month the choice of model barely matters.
+
+The dark bars are twelve months ahead, which is what matters for budgeting. Here the surge-adjusted random walk, highlighted in blue, is clearly best: an error of 0.67 against 0.80 to 0.87 for the others.
+
+For transparency: the ranking is consistent, but with a short test window the differences are not statistically significant. The simple model wins on accuracy and on parsimony.""",
+11: """Why does the surge adjustment help so much?
+
+The 2021-22 jump was a one-time step up in the level, not a change in the growth rate. Monthly growth averaged 0.122 points before October 2021 and 0.120 after 2022, statistically identical (p = 0.97).
+
+If you simply average every monthly change since 1995, the surge gets spread across the whole history and inflates the drift to 0.146, about 20% too high. Forecasts then run high year after year.
+
+So we added two intervention terms: a ramp for November 2021 to February 2022, estimated at a one-time shift of 8.85 points, and a one-month dip for October 2021.
+
+The result: the average 12-month over-forecast fell from 0.45 to 0.15 points.
+
+We also tried estimating the drift from post-2022 data only. It gave a similar rate but was noisier, with only 46 months of data, so we chose the intervention approach.""",
+12: """The second improvement is the forecast ranges.
+
+Standard ranges assume normally distributed errors with a variance estimated from the whole history. Because of the shocks, that variance was inflated, so the ranges were far too wide. The 80% range actually captured 97% of outcomes, and the 95% range captured 100%. Ranges that wide are safe but not useful.
+
+Instead, we simulated 10,000 future paths by resampling the model's last 36 monthly errors: a bootstrap. The new ranges hit close to target, 82% for the 80% range and 93% for the 95% range.
+
+The interval score, which rewards ranges that are narrow but still contain the outcome, improved by about a third. The 95% range for October 2027 narrowed from 8.1 to 5.4 points.
+
+These coverage figures come from 22 to 33 test forecasts, so treat them as approximate.""",
+13: """Finally, what this means: the forecast and its implications.""",
+14: """Here is the final model: a random walk with drift, plus the surge terms, with bootstrapped ranges.
+
+The dots are actual values, the solid line is the fitted model, and the dashed line is the forecast, with the 80% and 95% ranges shaded.
+
+The index stands at 154.8 in October 2026. We expect about 155.1 in January 2027, 155.5 in April, 155.9 in July and 156.2 in October 2027.
+
+That is an expected increase of about 0.9% over the next twelve months. The 95% range runs from a decline of 0.7% to an increase of 2.8%.
+
+Note how the range widens over time. Uncertainty compounds the further out we forecast.""",
+15: """Three practical recommendations.
+
+First, plan on about 1% a year as the baseline for agency price increases, in budgets and in contract reviews.
+
+Second, allow for step changes. Moves of 2% to 9% happened three times in 31 years, and the forecast assumes none, so build in contingency.
+
+Third, keep the model current. Refresh it monthly as BLS publishes new data, and treat any future one-off shift as an adjustment rather than letting it distort the trend.
+
+On the right are the main caveats. The accuracy edge is consistent but not statistically significant. The episode explanations are context, not confirmed causes. The ranges assume the next year looks like the last three; a more cautious 95% range that keeps the full shock history is 153.6 to 159.4. And the index covers agency fees only, not media costs.""",
+16: """Thank you. I'm happy to take questions.
+
+Useful backup points if asked:
+- Why not ARIMA? ARIMA(0,1,2) was tested. It added parameters without improving accuracy, because monthly changes show no autocorrelation.
+- Why not seasonal models? Seasonal strength is only 0.03; seasonal ETS did worse at 12 months.
+- Why a 36-month bootstrap window? It reflects the post-surge regime; using the full history gives the more cautious range of 153.6 to 159.4.
+- Reproducibility: all code, output and figures are in the Word report, Steps 1 to 10.""",
+}
+for i, text in NOTES.items():
+    notes(S[i], text)
+
 prs.save(OUT)
 print("saved", OUT)
