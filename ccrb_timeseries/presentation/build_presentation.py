@@ -5,6 +5,7 @@ template, using the figures produced by steps 1-19.
 Run from the ccrb_timeseries folder:
     python presentation/build_presentation.py
 Output: CCRB_TimeSeries_Presentation.pptx
+Speaker notes come from presentation/talk_track.py.
 """
 
 import copy
@@ -546,6 +547,16 @@ ph(s, 0).text = "Questions?"
 ph(s, 1).text = "Jeff Riggs  ·  December 8, 2026"
 notes(s, "Code, data and full write-up: CCRB_TimeSeries_Analysis_Code.docx and the "
          "step scripts in the ccrb_timeseries folder.")
+
+# ---------------------------------------------------------------------------
+# Talk track: replace each slide's notes with the full speaker script
+# (presentation/talk_track.py, one entry per slide in order)
+# ---------------------------------------------------------------------------
+import runpy
+TALK = runpy.run_path("presentation/talk_track.py")["TALK"]
+assert len(TALK) == len(prs.slides), f"{len(TALK)} talk entries for {len(prs.slides)} slides"
+for slide, text in zip(prs.slides, TALK):
+    notes(slide, text.strip())
 
 prs.save(OUT)
 print(f"Saved {OUT} with {len(prs.slides)} slides")
