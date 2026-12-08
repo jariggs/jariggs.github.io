@@ -374,5 +374,130 @@ bullets([
     "Automated forecasting of many series, since model selection can be done by information criteria.",
 ])
 
+# ---- Step 5 ----
+doc.add_heading("Step 5: Comparing the Three Decompositions", 1)
+doc.add_paragraph(
+    "A decomposition describes a series but does not forecast it on its own. To compare the three on "
+    "forecast accuracy and information criteria, each was turned into a forecasting model:")
+bullets([
+    "STL + drift: remove the STL seasonal component, forecast the seasonally adjusted series with a "
+    "random walk with drift (ARIMA(0,1,0) with a constant), then add back the last year's seasonal values.",
+    "Classical + drift: the same, using the fixed classical seasonal indices.",
+    "ETS(A,Ad,A): forecasts from its own state-space model.",
+    "Benchmark: a random walk with drift on the raw series, with no seasonal component. It shows whether "
+    "modelling seasonality helps at all.",
+])
+doc.add_paragraph(
+    "STL and classical use the same forecasting model for the adjusted series, so any difference between "
+    "them comes from the decomposition. Error measures: MAE (also called MAD), MSE (also called MSD), "
+    "RMSE (the square root of MSE, in index points) and MAPE (mean absolute percentage error).")
+doc.add_heading("Code (step05_compare_decompositions.py)", 2)
+code_block(doc, open("step05_compare_decompositions.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run("step05_compare_decompositions.py"))
+doc.add_heading("Figures", 2)
+figure("figures/fig10_residuals.png",
+       "Figure 10. One-step-ahead residuals of each model (left) and their autocorrelation (right).")
+figure("figures/fig11_residual_histograms.png",
+       "Figure 11. Distribution of one-step residuals with a fitted normal curve (red).")
+figure("figures/fig12_holdout_forecasts.png",
+       "Figure 12. 24-month hold-out forecasts (Nov 2024 to Oct 2026) against actual values.")
+
+doc.add_heading("Summary Tables", 2)
+doc.add_paragraph("Residual behaviour (one-step forecast residuals, full sample):")
+table(["Model", "Std", "Ljung-Box p (12)", "Ljung-Box p (24)", "Excess kurtosis", "Jarque-Bera p"], [
+    ["STL + drift", "0.571", "0.345", "0.101", "38.7", "< 0.001"],
+    ["Classical + drift", "0.578", "0.597", "0.194", "35.2", "< 0.001"],
+    ["ETS(A,Ad,A)", "0.580", "0.606", "0.154", "37.2", "< 0.001"],
+    ["Benchmark: RW + drift", "0.585", "0.717", "0.339", "35.0", "< 0.001"],
+])
+doc.add_paragraph("Fixed 24-month hold-out (train to Oct 2024, test Nov 2024 to Oct 2026):")
+table(["Model", "MAE (MAD)", "MSE (MSD)", "RMSE", "MAPE %"], [
+    ["STL + drift", "1.706", "3.276", "1.810", "1.113"],
+    ["Classical + drift", "1.648", "2.967", "1.722", "1.075"],
+    ["ETS(A,Ad,A)", "1.399", "2.185", "1.478", "0.914"],
+    ["Benchmark: RW + drift", "1.423", "2.253", "1.501", "0.929"],
+])
+doc.add_paragraph("Rolling-origin RMSE by forecast horizon (origins Dec 2021 to Sep 2026):")
+table(["Model", "h = 1", "h = 3", "h = 6", "h = 12"], [
+    ["STL + drift", "0.751", "1.386", "1.737", "1.442"],
+    ["Classical + drift", "0.603", "1.199", "1.418", "1.437"],
+    ["ETS(A,Ad,A)", "0.753", "1.450", "1.840", "2.293"],
+    ["Benchmark: RW + drift", "0.607", "1.207", "1.405", "1.438"],
+])
+doc.add_paragraph("Rolling-origin RMSE, forecast origins Jan 2023 onward (after the 2021-2022 surge):")
+table(["Model", "h = 1", "h = 3", "h = 6", "h = 12"], [
+    ["STL + drift", "0.581", "0.798", "1.210", "0.874"],
+    ["Classical + drift", "0.390", "0.570", "0.809", "0.869"],
+    ["ETS(A,Ad,A)", "0.397", "0.606", "0.916", "1.017"],
+    ["Benchmark: RW + drift", "0.377", "0.515", "0.747", "0.870"],
+])
+doc.add_paragraph("Information criteria on a common basis (original scale, same 375 months; lower is better):")
+table(["Model", "Parameters k", "AIC", "BIC"], [
+    ["STL + drift", "13 (lower bound)", "-394.1", "-343.1"],
+    ["Classical + drift", "13", "-385.7", "-334.6"],
+    ["ETS(A,Ad,A)", "18", "-369.4", "-298.8"],
+    ["Benchmark: RW + drift", "2", "-398.3", "-390.4"],
+])
+doc.add_paragraph(
+    "Note on AIC/BIC: the values statsmodels reports for each model (table C1 in the output) cannot be "
+    "compared directly, because the STL and classical drift models are fitted to seasonally adjusted data "
+    "and do not count the seasonal parameters. The common-basis values use the same residual scale, the "
+    "same sample and an explicit parameter count for every model. STL's count of 13 is a lower bound "
+    "because its seasonal pattern changes over time, which uses more effective parameters.")
+
+doc.add_heading("Findings", 2)
+doc.add_paragraph("Residual behaviour")
+bullets([
+    "Decomposition remainders: STL and classical remainders are strongly autocorrelated (lag-1 "
+    "autocorrelation 0.73 and 0.57; Ljung-Box p < 0.001). This is expected: their smoothers spread each "
+    "price jump over several months, leaving runs of same-signed remainders. The ETS remainder is the "
+    "one-step forecast error and is uncorrelated (Ljung-Box p = 0.61 at lag 12).",
+    "One-step forecast residuals: all four models leave white-noise residuals (Ljung-Box p > 0.10 at "
+    "lags 12 and 24) with almost the same standard deviation (0.57 to 0.59 points). None is clearly "
+    "better here.",
+    "All residuals are far from normal: excess kurtosis of 35 to 39 and Jarque-Bera p < 0.001, driven by a "
+    "few large jumps (Oct 2000, Jan 2020, Oct 2021 to Feb 2022). Prediction intervals that assume "
+    "normal errors will be too wide in calm months and too narrow around shocks.",
+    "ETS residuals have a small positive mean (0.05), meaning it slightly under-predicts on average; the "
+    "drift models have zero-mean residuals by construction.",
+])
+doc.add_paragraph("Out-of-sample forecast errors")
+bullets([
+    "Fixed 24-month hold-out: ETS has the lowest errors (MAE 1.40, RMSE 1.48, MAPE 0.91%), almost tied "
+    "with the benchmark (MAE 1.42). Classical (MAE 1.65) and STL (MAE 1.71) are worse. All models "
+    "over-forecast (Figure 12) because price growth slowed after late 2024; ETS's damped trend "
+    "flattens its forecast and over-forecasts least.",
+    "Rolling origin, Dec 2021 onward: classical and the benchmark are best and effectively tied at every "
+    "horizon. STL is worse at 1 to 6 months. ETS is worst at 12 months (RMSE 2.29 against 1.44) because "
+    "its slope state chased the 2022 surge and projected it forward.",
+    "Rolling origin, Jan 2023 onward: the benchmark is best or tied at every horizon, classical is a close "
+    "second, ETS third and STL last at short horizons. STL's end-of-sample seasonal estimates are noisy, "
+    "which hurts 1- to 6-month forecasts, but this error cancels out at a 12-month horizon.",
+    "Percentage errors are small for every model (MAPE under 1.2%), so the differences are real but modest.",
+])
+doc.add_paragraph("Information criteria")
+bullets([
+    "On the common basis, the benchmark has the lowest AIC (-398.3) and by far the lowest BIC (-390.4). "
+    "Adding a seasonal component does not improve fit enough to justify the extra parameters.",
+    "Among the decompositions, STL has the lowest AIC (-394.1) but its parameter count is understated; "
+    "classical is next (-385.7); ETS is last (-369.4, BIC -298.8) because its 18 parameters are heavily "
+    "penalised and its fit is no better.",
+])
+doc.add_paragraph("Overall")
+bullets([
+    "No decomposition consistently beats the non-seasonal random walk with drift. This confirms Steps 3 "
+    "and 4: seasonality in this series is negligible, and a seasonal component mostly adds noise.",
+    "Among the three, classical decomposition is the most reliable: it is as accurate as the benchmark in "
+    "rolling-origin tests, has clean residuals, and its fixed seasonal indices are easy to interpret.",
+    "ETS did best on the single 24-month hold-out thanks to its damped trend, but it reacts too strongly "
+    "to sudden jumps and has the worst information criteria.",
+    "STL is the best tool for describing the series and flagging outliers (robust remainder), but the "
+    "weakest of the three for short-term forecasting.",
+    "Next steps: model the series without a seasonal component (random walk with drift, ARIMA(p,1,q), "
+    "damped Holt), add intervention terms or robust estimation for the 2000, 2020 and 2021-2022 shocks, "
+    "and use bootstrapped or non-normal prediction intervals because of the heavy-tailed residuals.",
+])
+
 doc.save("PPI_Advertising_TimeSeries.docx")
 print("saved")
