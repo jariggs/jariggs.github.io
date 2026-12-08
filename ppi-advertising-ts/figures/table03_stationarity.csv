@@ -1,0 +1,8 @@
+Series,Deterministic terms,ADF stat,ADF p,KPSS stat,KPSS p,Verdict
+Level,constant,-0.8796,0.7946,3.0692,0.01,Not stationary
+Level,constant + trend,-2.358,0.4022,0.3264,0.01,Not stationary
+Log level,constant,-1.6432,0.4606,3.0312,0.01,Not stationary
+Log level,constant + trend,-2.1381,0.5247,0.4502,0.01,Not stationary
+First difference,constant,-12.1998,0.0,0.0871,0.1,Stationary
+First difference of log,constant,-12.5091,0.0,0.2095,0.1,Stationary
+Seasonal difference (lag 12),constant,-4.2603,0.0005,0.1204,0.1,Stationary

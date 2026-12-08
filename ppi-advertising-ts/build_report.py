@@ -87,5 +87,125 @@ cap = doc.add_paragraph("Figure 2. Line plot of the monthly PPI for advertising 
     "Red points mark individual months; shaded bands mark periods; the dotted line marks July 2021.")
 cap.runs[0].italic = True
 
+def bullets(doc, items):
+    for t in items:
+        doc.add_paragraph(t, style="List Bullet")
+
+def figure(doc, path, caption):
+    doc.add_picture(path, width=Inches(6.5))
+    c = doc.add_paragraph(caption); c.runs[0].italic = True
+
+def run_script(name):
+    return subprocess.run([sys.executable, name], capture_output=True, text=True,
+                          env={"MPLBACKEND": "Agg", "PATH": ""}, check=True).stdout
+
+# ---- Step 3 ----
+doc.add_heading("Step 3: Stationarity Tests", 1)
+doc.add_paragraph(
+    "A stationary series has a constant mean, constant variance and autocorrelation that does "
+    "not change over time. ARIMA-type models assume stationarity, so this step checks whether "
+    "the PPI is stationary and, if not, which transformation makes it stationary.")
+doc.add_paragraph("Tests used:")
+bullets(doc, [
+    "Augmented Dickey-Fuller (ADF). Null hypothesis: the series has a unit root (not stationary). A p-value below 0.05 is evidence of stationarity.",
+    "KPSS. Null hypothesis: the series is stationary. A p-value below 0.05 is evidence against stationarity. Because its null is the opposite of ADF's, the two tests are read together.",
+    "Zivot-Andrews. Null hypothesis: unit root. Alternative: stationary around a trend with one structural break, whose date the test estimates. Included because of the 2021-2022 jump.",
+    "Visual checks: 12-month rolling mean and standard deviation, and ACF/PACF plots.",
+])
+doc.add_heading("Code (step03_stationarity.py)", 2)
+code_block(doc, open("step03_stationarity.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run_script("step03_stationarity.py"))
+figure(doc, "figures/fig03a_rolling_stats.png",
+       "Figure 3. 12-month rolling mean and standard deviation of the level (top) and the first difference (bottom).")
+figure(doc, "figures/fig03b_acf_pacf.png",
+       "Figure 4. ACF and PACF of the level (top) and the first difference (bottom), 36 lags, with 95% confidence bands.")
+
+doc.add_heading("Summary of Stationarity Findings", 2)
+t = doc.add_table(rows=1, cols=4); t.style = "Light Grid Accent 1"
+for c, h in zip(t.rows[0].cells, ["Series", "ADF p-value", "KPSS p-value", "Conclusion"]):
+    c.text = h
+for row in [
+    ("Level (constant)", "0.795", "< 0.01", "Not stationary"),
+    ("Level (constant + trend)", "0.402", "< 0.01", "Not stationary"),
+    ("Log level (constant + trend)", "0.525", "< 0.01", "Not stationary"),
+    ("First difference", "< 0.001", "> 0.10", "Stationary"),
+    ("First difference of log", "< 0.001", "> 0.10", "Stationary"),
+    ("Seasonal difference (lag 12)", "< 0.001", "> 0.10", "Stationary"),
+]:
+    cells = t.add_row().cells
+    for c, v in zip(cells, row):
+        c.text = v
+doc.add_paragraph()
+bullets(doc, [
+    "The level is not stationary. ADF cannot reject a unit root (p = 0.79, or 0.40 when a trend is allowed) and KPSS rejects stationarity (p < 0.01). Removing a straight-line trend is not enough: the series is difference-stationary, not trend-stationary.",
+    "Taking logs does not change the conclusion. Because the variance is fairly stable (Figure 3), a log transform is optional.",
+    "One difference is enough. The first difference passes both tests (ADF p < 0.001, KPSS p > 0.10). Its rolling mean is flat and its ACF and PACF have almost no significant lags, so monthly changes behave close to white noise. This points to d = 1 in ARIMA modelling.",
+    "The level's ACF decays very slowly and its PACF has a single spike near 1 at lag 1, the classic pattern of a random walk with drift.",
+    "Allowing for a structural break does not rescue the level. Zivot-Andrews still cannot reject a unit root (p = 0.77, best break at September 2000). On the first difference it estimates the break at October 2021, which matches the anomaly seen in Step 2.",
+    "Volatility is not constant. The rolling standard deviation of the first difference spikes around 2000-2001 and 2021-2022. Later models may need a dummy variable for the 2021 break, robust methods, or to be estimated on data after the break.",
+    "Seasonality is weak. Monthly changes average about 0.39 points in January against about 0.05 to 0.23 in other months, reflecting start-of-year price resets, but there are no strong seasonal spikes at lags 12, 24 or 36.",
+])
+
+# ---- Step 4 ----
+doc.add_heading("Step 4: Decomposition (STL, Classical, ETS)", 1)
+doc.add_paragraph(
+    "Decomposition splits the series into a trend (long-run movement), a seasonal component "
+    "(the pattern that repeats every 12 months) and a remainder (what is left). All three methods "
+    "use additive components because the seasonal swings are small and do not grow with the level.")
+doc.add_heading("Code (step04_decomposition.py)", 2)
+code_block(doc, open("step04_decomposition.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run_script("step04_decomposition.py"))
+figure(doc, "figures/fig04a_stl.png", "Figure 5. STL decomposition (robust, period 12).")
+figure(doc, "figures/fig04b_classical.png", "Figure 6. Classical additive decomposition using a centred 2x12 moving average.")
+figure(doc, "figures/fig04c_ets.png", "Figure 7. ETS(A,Ad,A) decomposition: fitted level, seasonal state and one-step-ahead errors.")
+figure(doc, "figures/fig04d_seasonal_compare.png", "Figure 8. Seasonal component from each method, 2015-2026.")
+
+doc.add_heading("Decomposition Findings", 2)
+bullets(doc, [
+    "The trend dominates. Trend strength is about 0.997 to 0.998 for all three methods, while seasonal strength is only about 0.03. Seasonality is real but very small: its effect is a few tenths of an index point on a series near 150.",
+    "The seasonal pattern agrees across methods. Prices sit above trend from January to May (peaking in February at about +0.16 in the classical and ETS estimates) and below trend from September to December (about -0.18 in October). This is consistent with annual price increases taking effect at the start of the year.",
+    "Classical and ETS seasonal components are almost identical. The ETS seasonal smoothing parameter is effectively zero, so the model chose a fixed seasonal pattern, which is exactly what classical decomposition assumes.",
+    "STL lets the seasonal pattern change over time. With a 13-year seasonal window it picks up a somewhat larger and more irregular pattern after 2022. Some of that is likely noise; a longer seasonal window (for example seasonal=35) would give a steadier pattern.",
+    "The remainders highlight the same events as Step 2: 2000-2001, late 2014, early 2020 and especially October 2021 (about -6.8 points in the robust STL remainder). Because robust STL down-weights outliers, these show up in its remainder instead of bending the trend, which is why its remainder standard deviation (0.75) is larger than the others (about 0.58).",
+    "ETS fitted a level smoothing parameter of about 0.99, so its level follows the data almost exactly. This agrees with the unit-root finding in Step 3: the best guess for next month is close to this month's value plus a small drift. Some ETS standard errors are reported as NaN because parameters at the edge of their range (seasonal smoothing near 0) make the numerical Hessian unreliable; the point estimates are still usable.",
+])
+
+doc.add_heading("Decomposition Methods: Description and Use Cases", 2)
+methods = [
+    ("STL (Seasonal-Trend decomposition using LOESS)",
+     "STL repeatedly applies LOESS (locally weighted regression) smoothing to separate the seasonal and trend components. The seasonal component may change slowly over time, the user controls how smooth the trend and seasonal parts are, and a robust option reduces the influence of outliers. It handles any seasonal period, but only additive decomposition directly (take logs first for multiplicative patterns). It does not produce forecasts by itself.",
+     ["Exploratory analysis of series whose seasonal pattern may evolve over time.",
+      "Data with outliers or structural breaks, such as the October 2021 drop here, where robust fitting keeps one-off events out of the trend.",
+      "Seasonal adjustment before modelling: forecast the seasonally adjusted series with ARIMA or ETS and add the seasonal part back (the STL-forecast approach in statsmodels).",
+      "Anomaly detection, by flagging large values in the remainder."]),
+    ("Classical decomposition (moving average)",
+     "The trend is estimated with a centred moving average (a 2x12 moving average for monthly data). The series is detrended, and the seasonal component is the average detrended value for each calendar month, so the same pattern repeats every year. The remainder is what is left. It can be additive or multiplicative. It is simple and transparent, but it loses the first and last six months of trend and remainder, assumes a fixed seasonal pattern, smooths over sudden changes and is sensitive to outliers.",
+     ["Teaching, and a quick first look at trend and seasonality.",
+      "Long, stable series where the seasonal pattern genuinely stays the same.",
+      "A baseline to compare against more flexible methods (here it matches ETS closely, which supports a fixed seasonal pattern).",
+      "Not recommended for production seasonal adjustment or for data with breaks; STL or X-13ARIMA-SEATS are better choices."]),
+    ("ETS (Error, Trend, Seasonal) state space model",
+     "ETS is a family of exponential smoothing models written as statistical state space models. Each component (error, trend and seasonality) is none, additive or multiplicative, and the trend can be damped. The model updates a level, slope and seasonal state every month using smoothing parameters estimated by maximum likelihood, so the decomposition comes from a fitted forecasting model. Because it is a full statistical model, it gives forecasts with prediction intervals, information criteria (AIC, BIC) for comparing model forms, and residual diagnostics. The ETS(A,Ad,A) model used here has additive error, an additive damped trend and additive seasonality.",
+     ["Forecasting, especially short- to medium-term forecasts with prediction intervals.",
+      "Automatically choosing between additive, multiplicative and damped forms by AIC.",
+      "Producing a decomposition that is consistent with the forecasting model, so the components used for interpretation are the ones that drive the forecast.",
+      "Large-scale forecasting of many series (for example, PPI series for many industries) because it is fast and needs little tuning."]),
+]
+for title, desc, uses in methods:
+    doc.add_heading(title, 3)
+    p = doc.add_paragraph(); p.add_run("Description. ").bold = True; p.add_run(desc)
+    p = doc.add_paragraph(); p.add_run("Use cases:").bold = True
+    bullets(doc, uses)
+
+doc.add_heading("Which to use for this series", 3)
+doc.add_paragraph(
+    "For understanding this PPI series, robust STL is the most useful decomposition because it keeps the "
+    "2021 break and other one-off jumps out of the trend. For forecasting, ETS is the natural next step, "
+    "possibly compared with an ARIMA model with one difference (d = 1), as Step 3 suggests. Classical "
+    "decomposition serves as a check: its close agreement with ETS confirms that the seasonal pattern is "
+    "small and roughly fixed.")
+
 doc.save("PPI_Advertising_TimeSeries.docx")
 print("saved")
