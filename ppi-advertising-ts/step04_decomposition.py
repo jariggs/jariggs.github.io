@@ -25,10 +25,10 @@ df = pd.read_csv(
 y = df["ppi"]
 
 # --- 3. Helpers ---------------------------------------------------------------
-def plot_components(observed, trend, seasonal, resid, title, path):
+def plot_components(observed, trend, seasonal, resid, title, path, trend_label="Trend"):
     """Four stacked panels: observed, trend, seasonal, remainder."""
     fig, axes = plt.subplots(4, 1, figsize=(10, 9), sharex=True)
-    panels = [("Observed", observed), ("Trend", trend),
+    panels = [("Observed", observed), (trend_label, trend),
               ("Seasonal", seasonal), ("Remainder", resid)]
     for ax, (name, s) in zip(axes, panels):
         if name == "Remainder":
@@ -93,7 +93,7 @@ ets_season = states["seasonal"]
 ets_resid = ets.resid                                 # one-step-ahead errors
 plot_components(y, ets_level, ets_season, ets_resid,
                 "ETS(A,Ad,A) Decomposition: level, season, error",
-                "figures/fig04c_ets.png")
+                "figures/fig04c_ets.png", trend_label="Level")
 summary["ETS"] = (ets_level, ets_season, ets_resid)
 print(f"ETS AIC = {ets.aic:.1f}")
 
