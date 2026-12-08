@@ -629,5 +629,146 @@ bullets([
     "refinement, along with bootstrapped prediction intervals.",
 ])
 
+# ---- Step 7 ----
+doc.add_heading("Step 7: Accounting for the 2021-2022 Change in Calculation", 1)
+doc.add_paragraph(
+    "From July 2021 the index is reported to three decimal places, and between October 2021 and February "
+    "2022 it dipped by 3.4 points and then rose by about 13 points in four months. This looks like a change in "
+    "how the index is calculated rather than ordinary price growth. Step 6 found that the random walk with "
+    "drift is the best model, but its drift (0.146 points per month) is a full-sample average that includes "
+    "the surge. This step tests two remedies.")
+doc.add_paragraph("Remedy 1: a better drift estimate. Three versions of the random walk with drift are compared:")
+bullets([
+    "D1 Full-sample drift (baseline from Step 6).",
+    "D2 Post-2022 drift: the average monthly change from January 2023 onward only (46 months).",
+    "D3 Drift + surge terms: the full 31-year history with two intervention terms. A 'surge ramp' lets the "
+    "level rise linearly from November 2021 to February 2022, and its coefficient is the total permanent "
+    "shift. An 'October 2021 dip' term handles the one-month fall and recovery. The drift is then estimated "
+    "from the normal months.",
+])
+doc.add_paragraph("Remedy 2: better prediction intervals. Three interval methods are compared for each drift model:")
+bullets([
+    "I1 Normal theory: forecast variance h*s^2 + h^2*se(drift)^2, assuming normal errors.",
+    "I2 Bootstrap (own residuals): simulate 5,000 future paths by resampling the model's own residuals. "
+    "This uses the actual heavy-tailed error distribution instead of assuming normality.",
+    "I3 Bootstrap (recent 36 months): the same, but resampling only the last 36 residuals, on the "
+    "assumption that the near future looks like the recent, calmer period.",
+])
+doc.add_paragraph(
+    "Both bootstraps also resample the drift estimate, so uncertainty about the drift is included. Intervals "
+    "are judged on coverage (how often the actual value falls inside; the target is 80% or 95%), width, and "
+    "the Winkler interval score. The Winkler score adds the interval width to a penalty for every miss, so it "
+    "rewards intervals that are narrow but still reliable; lower is better. Because the post-2022 drift needs "
+    "at least a year of post-2022 data, the rolling-origin evaluation uses forecast origins from January 2024 "
+    "to September 2026.")
+doc.add_heading("Code (step07_drift_and_bootstrap.py)", 2)
+code_block(doc, open("step07_drift_and_bootstrap.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run("step07_drift_and_bootstrap.py"))
+doc.add_heading("Figures", 2)
+figure("figures/fig17_drift_estimates.png",
+       "Figure 17. Monthly changes (grey), their 24-month rolling average (black) and the three drift estimates.")
+figure("figures/fig18_interval_coverage.png",
+       "Figure 18. Actual coverage of 80% (top) and 95% (bottom) intervals by horizon, for each drift model and "
+       "interval method. The dashed line is the target. For D2, the two bootstrap lines coincide because the "
+       "post-2022 residuals and the last 36 residuals are nearly the same set.")
+figure("figures/fig19_final_forecast_intervals.png",
+       "Figure 19. 12-month forecasts from the three drift models, with D3's 80% and 95% intervals under each "
+       "interval method.")
+
+doc.add_heading("Summary Tables", 2)
+doc.add_paragraph("Drift estimates (full sample to Oct 2026):")
+table(["Model", "Months used", "Drift (pts/month)", "Std error", "Implied annual growth", "Residual std"], [
+    ["D1 Full-sample", "376", "0.146", "0.030", "1.14%", "0.585"],
+    ["D2 Post-2022", "46", "0.120", "0.055", "0.93%", "0.376"],
+    ["D3 Drift + surge terms", "376", "0.122", "0.022", "0.95%", "0.422"],
+])
+doc.add_paragraph("Rolling-origin point accuracy (origins Jan 2024 to Sep 2026). Mean error below zero means over-forecasting:")
+table(["Model", "RMSE h=1", "RMSE h=6", "RMSE h=12", "MAE h=12", "MAPE h=12", "Mean error h=12"], [
+    ["D1 Full-sample", "0.413", "0.690", "0.796", "0.635", "0.415%", "-0.450"],
+    ["D2 Post-2022", "0.423", "0.784", "0.870", "0.663", "0.433%", "-0.041"],
+    ["D3 Drift + surge terms", "0.414", "0.690", "0.673", "0.511", "0.333%", "-0.149"],
+])
+doc.add_paragraph("Fixed 24-month hold-out (train to Oct 2024, test Nov 2024 to Oct 2026):")
+table(["Model", "Drift at Oct 2024", "MAE (MAD)", "MSE (MSD)", "RMSE", "MAPE %"], [
+    ["D1 Full-sample", "0.150", "1.423", "2.253", "1.501", "0.929"],
+    ["D2 Post-2022", "0.158", "1.530", "2.601", "1.613", "0.998"],
+    ["D3 Drift + surge terms", "0.125", "1.110", "1.396", "1.181", "0.725"],
+])
+doc.add_paragraph("Interval performance, all horizons pooled (rolling origin; targets 80% and 95%; lower Winkler is better):")
+table(["Drift model", "Interval method", "Coverage 80%", "Coverage 95%", "Winkler 80%", "Winkler 95%"], [
+    ["D3", "I3 Bootstrap (recent 36)", "81.6", "93.0", "2.18", "3.15"],
+    ["D3", "I1 Normal", "92.1", "97.4", "2.39", "3.45"],
+    ["D3", "I2 Bootstrap (own)", "82.5", "99.1", "2.33", "3.55"],
+    ["D2", "I2 Bootstrap (own)", "83.3", "93.9", "2.50", "3.61"],
+    ["D2", "I3 Bootstrap (recent 36)", "83.3", "93.9", "2.48", "3.62"],
+    ["D2", "I1 Normal", "85.1", "93.0", "2.50", "3.64"],
+    ["D1", "I1 Normal", "96.5", "100.0", "3.15", "4.77"],
+    ["D1", "I2 Bootstrap (own)", "83.3", "99.1", "2.67", "4.95"],
+    ["D1", "I3 Bootstrap (recent 36)", "92.1", "99.1", "3.68", "6.50"],
+])
+doc.add_paragraph("Forecast for October 2027 (last actual: 154.77 in October 2026):")
+table(["Model and intervals", "Forecast", "80% interval", "95% interval", "95% width"], [
+    ["D1 + Normal (Step 6 approach)", "156.52", "153.88 - 159.16", "152.48 - 160.55", "8.07"],
+    ["D2 + Normal", "156.20", "154.33 - 158.08", "153.34 - 159.07", "5.73"],
+    ["D3 + Normal", "156.23", "154.33 - 158.14", "153.33 - 159.14", "5.82"],
+    ["D3 + Bootstrap (recent 36)", "156.23", "154.48 - 158.00", "153.63 - 159.02", "5.39"],
+])
+
+doc.add_heading("Findings", 2)
+doc.add_paragraph("Remedy 1: the drift")
+bullets([
+    "The surge inflated the drift. Once the surge is handled, both methods agree that the underlying growth is "
+    "about 0.12 points per month (about 0.95% a year), not 0.146 (1.14%). D1 overstates growth by about 20%.",
+    "The surge is a one-time level shift, not a change in the growth rate. The intervention model estimates a "
+    "permanent shift of 8.85 points (95% CI 7.1 to 10.6) and an October 2021 dip of 3.6 points, both highly "
+    "significant (p < 0.001). The average monthly change before October 2021 (0.122) and after 2022 (0.120) "
+    "are almost identical (Welch t-test p = 0.97).",
+    "D3 is the most appropriate drift. It uses the whole 31-year history, so its drift is the most precise "
+    "(standard error 0.022 against 0.055 for D2), while still excluding the surge. It is also the most accurate "
+    "at 12 months (RMSE 0.67 against 0.80 for D1 and 0.87 for D2) and in the fixed hold-out (RMSE 1.18 against "
+    "1.50 and 1.61).",
+    "D1 is biased upward: at 12 months it over-forecasts by 0.45 points on average. D3's average error is "
+    "much smaller (-0.15).",
+    "D2 is unbiased in principle but too noisy in practice. With only 12 to 46 months of data its drift moves "
+    "around a lot; at the October 2024 cut-off it was 0.158, higher than D1, because 2024 happened to be a fast-"
+    "growth year. That is why D2 does worst in the hold-out.",
+    "Caution: the accuracy differences are not statistically significant (Diebold-Mariano p > 0.10 at all "
+    "horizons), because the evaluation window is short (22 to 33 forecasts per horizon). The case for D3 rests "
+    "on the statistical evidence above, its lack of bias and its consistent ranking, not on significance tests.",
+])
+doc.add_paragraph("Remedy 2: the intervals")
+bullets([
+    "Normal-theory intervals with the full-sample model (D1) are too wide: 96.5% of outcomes fall inside the "
+    "80% interval and 100% inside the 95% interval. The surge and other shocks inflate the residual variance, "
+    "so the intervals are wider than they need to be in normal times.",
+    "Bootstrapping alone does not fix this. Bootstrapping D1's own residuals gives about the right 80% coverage "
+    "(83%), but its 95% intervals are still too wide (99%) because the shock months remain in the resampling "
+    "pool. Bootstrapping D1's last 36 residuals is the worst option of all, because until late 2024 those 36 "
+    "months still contained the surge.",
+    "The improvement comes from combining the two remedies. With the surge handled by intervention terms (D3), "
+    "the residuals are much better behaved (standard deviation 0.42 against 0.59; excess kurtosis 14 against 35). "
+    "D3 with bootstrapped intervals from the last 36 months has coverage closest to target (81.6% and 93.0%) "
+    "and the best Winkler scores, about one-third better than Step 6's approach (3.15 against 4.77).",
+    "Coverage is too low at 1 month ahead for every method (64% to 79% for 80% intervals with D3), but too high "
+    "at 12 months. This is because individual months vary more than the random walk implies, while longer-run "
+    "changes are smoother. With only 22 to 33 forecasts per horizon, coverage figures have a margin of error of "
+    "roughly plus or minus 7 to 17 percentage points, so small differences should not be over-read.",
+    "The bootstrap from recent residuals assumes the coming months will resemble the last three years. If a "
+    "large shock occurs, these intervals will miss it. The 95% interval from D3 with own-residual bootstrap "
+    "(153.57 to 159.44) is a more cautious alternative that keeps the long-run shock history.",
+])
+doc.add_paragraph("Recommendation")
+bullets([
+    "Use the random walk with drift plus surge intervention terms (D3) as the forecasting model, with "
+    "bootstrapped prediction intervals from the most recent 36 residuals.",
+    "Forecast for October 2027: 156.2, with an 80% interval of 154.5 to 158.0 and a 95% interval of 153.6 to "
+    "159.0. This is about 0.9% above October 2026. The interval is about one-third narrower than Step 6's "
+    "(5.4 points wide against 8.1), and the point forecast is 0.3 points lower.",
+    "Review the model if BLS announces further methodology changes, and re-estimate it as new data arrive. "
+    "The 36-month bootstrap window should be kept free of any future one-off shifts, which should be handled "
+    "with intervention terms, as here.",
+])
+
 doc.save("PPI_Advertising_TimeSeries.docx")
 print("saved")
