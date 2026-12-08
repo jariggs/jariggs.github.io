@@ -7,14 +7,21 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 BLUE = RGBColor(0x2A, 0x6F, 0x97)
-doc = Document()
-for s in doc.sections:
-    s.left_margin = s.right_margin = Inches(0.9)
-    s.top_margin = s.bottom_margin = Inches(0.8)
-st = doc.styles["Normal"]
-st.font.name = "Calibri"
-st.font.size = Pt(10.5)
-st.paragraph_format.space_after = Pt(4)
+# When build_report.py runs this file it passes its own document as DOC, so the summary
+# becomes the first section of the full report; run on its own, it makes a standalone file.
+EMBED = "DOC" in globals()
+L = 1 if EMBED else 0          # heading level offset when embedded
+if EMBED:
+    doc = DOC
+else:
+    doc = Document()
+    for s in doc.sections:
+        s.left_margin = s.right_margin = Inches(0.9)
+        s.top_margin = s.bottom_margin = Inches(0.8)
+    st = doc.styles["Normal"]
+    st.font.name = "Calibri"
+    st.font.size = Pt(10.5)
+    st.paragraph_format.space_after = Pt(4)
 
 def shade_cell(cell, fill):
     tcPr = cell._tc.get_or_add_tcPr()
@@ -54,16 +61,19 @@ def figure(path, caption):
     c.runs[0].font.size = Pt(9)
 
 # ---------------- Title ----------------
-h = doc.add_heading("Executive Summary: Advertising Agency Prices, Trends and Outlook to October 2027", 0)
-for r in h.runs:
-    r.font.size = Pt(20)
+if EMBED:
+    h = doc.add_heading("Executive Summary", 1)
+else:
+    h = doc.add_heading("Executive Summary: Advertising Agency Prices, Trends and Outlook to October 2027", 0)
+    for r in h.runs:
+        r.font.size = Pt(20)
 p = doc.add_paragraph()
 r = p.add_run("Producer Price Index by Industry: Advertising Agencies (BLS series PCU541810541810), monthly, "
               "June 1995 to October 2026 (June 1995 = 100). Prepared December 2026.")
 r.italic = True; r.font.size = Pt(9.5)
 
 # ---------------- Bottom line ----------------
-doc.add_heading("Bottom Line", 1)
+doc.add_heading("Bottom Line", 1 + L)
 box = doc.add_table(rows=1, cols=1)
 cell = box.rows[0].cells[0]
 shade_cell(cell, "EAF2F8")
@@ -90,7 +100,7 @@ figure("figures/exec1_outlook.png",
        "Dotted lines mark the three unusual episodes.")
 
 # ---------------- Key findings ----------------
-doc.add_heading("Key Findings", 1)
+doc.add_heading("Key Findings", 1 + L)
 bullet("The index has a strong upward trend and almost no seasonal pattern. Trend accounts for nearly all of "
        "its movement (trend strength 0.998 on a 0-1 scale); the seasonal pattern is worth less than 0.35 index "
        "points a year (seasonal strength 0.03). Price increases cluster slightly in January, consistent with "
@@ -123,7 +133,7 @@ figure("figures/exec3_intervals.png",
        "and the interval score, which rewards ranges that are narrow but still contain the outcome.")
 
 # ---------------- Forecast table ----------------
-doc.add_heading("Forecast", 1)
+doc.add_heading("Forecast", 1 + L)
 table(["Month", "Forecast", "Change vs Oct 2026", "80% range", "95% range"], [
     ["Jan 2027", "155.1", "+0.2%", "154.3 - 156.1", "153.9 - 156.6"],
     ["Apr 2027", "155.5", "+0.5%", "154.3 - 156.8", "153.7 - 157.6"],
@@ -132,7 +142,7 @@ table(["Month", "Forecast", "Change vs Oct 2026", "80% range", "95% range"], [
 ], widths=[1.0, 0.9, 1.4, 1.5, 1.5])
 
 # ---------------- Implications ----------------
-doc.add_heading("Implications and Recommendations", 1)
+doc.add_heading("Implications and Recommendations", 1 + L)
 bullet("Use roughly 1% a year as the baseline for agency price increases in budgets and contract reviews, "
        "with a plausible range of about -0.7% to +2.8% over the next 12 months.", "Planning baseline.")
 bullet("History shows occasional sudden moves of 2% to 9% (three in 31 years). Contracts and budgets should "
@@ -142,7 +152,7 @@ bullet("Re-run the model each month as new data are released, and check BLS PPI 
        "for 2021-2022, rather than left in the growth average.", "Keep the model current.")
 
 # ---------------- Caveats ----------------
-doc.add_heading("Caveats", 1)
+doc.add_heading("Caveats", 1 + L)
 bullet("The accuracy advantage of the final model is consistent but not statistically significant, because "
        "only 22 to 33 forecasts per horizon were available for testing since 2024.")
 bullet("Explanations for the unusual episodes describe what happened at the same time; BLS does not publish "
@@ -154,9 +164,9 @@ bullet("The index measures prices charged by advertising agencies (NAICS 541810)
        "adjusted and does not cover media costs paid to publishers or platforms.")
 
 # ---------------- Method trail ----------------
-doc.add_heading("How the Analysis Was Done", 1)
-doc.add_paragraph("Each step is documented with annotated, reproducible Python code in the full report "
-                  "(PPI_Advertising_TimeSeries.docx).")
+doc.add_heading("How the Analysis Was Done", 1 + L)
+doc.add_paragraph("Each step is documented with annotated, reproducible Python code "
+                  + ("in Steps 1 to 9 below." if EMBED else "in the full report (PPI_Advertising_TimeSeries.docx)."))
 table(["Step", "Question", "Answer"], [
     ["1-2", "What does the series look like?", "Steady upward trend with step jumps; three unusual episodes."],
     ["3", "Is it stationary? Autocorrelated?", "Not in levels; monthly changes are stationary and close to white noise."],
@@ -170,8 +180,9 @@ table(["Step", "Question", "Answer"], [
 p = doc.add_paragraph()
 r = p.add_run("Sources for event context: BLS PPI notices and detailed reports (2020, 2021); BLS series "
               "PCU5418105418104; MediaPost and AP coverage of 2000 and 2021 advertising spending. Full source "
-              "list in Step 8 of the full report.")
+              "list in Step 8" + ("." if EMBED else " of the full report."))
 r.italic = True; r.font.size = Pt(8.5)
 
-doc.save("PPI_Advertising_Executive_Summary.docx")
-print("saved")
+if not EMBED:
+    doc.save("PPI_Advertising_Executive_Summary.docx")
+    print("saved")
