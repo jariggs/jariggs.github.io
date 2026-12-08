@@ -66,7 +66,7 @@ for t in [
     "Step changes: prices often hold flat for several months and then jump, which suggests periodic (often annual) repricing. Visible jumps include October 2000, early 2001, January 2006, January 2014 and October 2014.",
     "Flat stretches: growth stalls around 2007 to 2011, with a slight decline in 2009 during the recession.",
     "2020 drop: the index falls about 1.6% in January 2020 and drifts lower through mid-2020.",
-    "2021 to 2022 break: an unusual low reading in October 2021 (134.95) is followed by a sharp rise to about 149 by mid-2022. The extra decimal places from July 2021 onward point to a change in BLS methodology or reporting at that time. This possible structural break should be considered in later modelling.",
+    "2021 to 2022 break: an unusual low reading in October 2021 (134.95) is followed by a sharp rise to about 149 by mid-2022. The extra decimal places from July 2021 onward reflect a BLS-wide change in published precision (all PPI indexes moved from one to three decimal places, starting with July 2021 data), not a change in calculation; see Step 8. The October 2021 to February 2022 movement is a possible structural break that should be considered in later modelling.",
     "Variance looks roughly stable over time, so a log transform may not be essential, but the trend means the series is not stationary. Differencing will likely be needed before ARIMA-type modelling.",
 ]:
     doc.add_paragraph(t, style="List Bullet")
@@ -630,11 +630,13 @@ bullets([
 ])
 
 # ---- Step 7 ----
-doc.add_heading("Step 7: Accounting for the 2021-2022 Change in Calculation", 1)
+doc.add_heading("Step 7: Accounting for the 2021-2022 Surge", 1)
 doc.add_paragraph(
-    "From July 2021 the index is reported to three decimal places, and between October 2021 and February "
-    "2022 it dipped by 3.4 points and then rose by about 13 points in four months. This looks like a change in "
-    "how the index is calculated rather than ordinary price growth. Step 6 found that the random walk with "
+    "Between October 2021 and February 2022 the index dipped by 3.4 points and then rose by about 13 points in "
+    "four months, far outside its normal month-to-month behaviour. (The move to three decimal places from July "
+    "2021 is a BLS-wide change in published precision, not a change in calculation; Step 8 sets out what "
+    "coincided with the surge.) Whatever its cause, the surge behaves like a one-off shift rather than ordinary "
+    "price growth. Step 6 found that the random walk with "
     "drift is the best model, but its drift (0.146 points per month) is a full-sample average that includes "
     "the surge. This step tests two remedies.")
 doc.add_paragraph("Remedy 1: a better drift estimate. Three versions of the random walk with drift are compared:")
@@ -768,6 +770,79 @@ bullets([
     "Review the model if BLS announces further methodology changes, and re-estimate it as new data arrive. "
     "The 36-month bootstrap window should be kept free of any future one-off shifts, which should be handled "
     "with intervention terms, as here.",
+])
+
+# ---- Step 8 ----
+doc.add_heading("Step 8: Final Model, Forecast to October 2027 and Outlier Periods", 1)
+doc.add_paragraph(
+    "The final model combines both remedies from Step 7: a random walk with drift plus intervention terms "
+    "for the 2021-2022 surge, with prediction intervals bootstrapped from the most recent 36 residuals. The "
+    "plot shows the raw monthly values as a scatterplot, the model's one-step fitted values as a solid line, "
+    "and the forecast to October 2027 as a dashed line with 80% and 95% bands. The three outlier periods are "
+    "shaded, lettered and explained.")
+doc.add_heading("Code (step08_final_model_plot.py)", 2)
+code_block(doc, open("step08_final_model_plot.py").read())
+doc.add_heading("Console Output", 2)
+code_block(doc, run("step08_final_model_plot.py"))
+doc.add_paragraph(
+    "Note: this step uses 10,000 bootstrap paths and its own random seed, so the interval limits can differ "
+    "from Step 7 in the second decimal place.")
+doc.add_heading("Figure 20", 2)
+figure("figures/fig20_final_model.png",
+       "Figure 20. Actual values (points), the final model's fitted values (solid) and forecast to October 2027 "
+       "(dashed) with bootstrapped 80% and 95% intervals. Lettered boxes explain the outlier periods. The "
+       "lower panel enlarges 2019 to 2027.")
+doc.add_heading("Forecast", 2)
+table(["Month", "Forecast", "80% interval", "95% interval"], [
+    ["Nov 2026", "154.89", "154.47 - 155.57", "154.02 - 155.74"],
+    ["Jan 2027", "155.14", "154.31 - 156.05", "153.92 - 156.60"],
+    ["Apr 2027", "155.50", "154.30 - 156.80", "153.72 - 157.55"],
+    ["Jul 2027", "155.87", "154.37 - 157.47", "153.61 - 158.38"],
+    ["Oct 2027", "156.23", "154.46 - 158.05", "153.61 - 159.04"],
+])
+doc.add_heading("The Outlier Periods", 2)
+doc.add_paragraph(
+    "BLS does not publish reasons for individual index movements, so the explanations below describe what "
+    "coincided with each period. They are context, not confirmed causes.")
+bullets([
+    "A. October 2000 (+3.4 points, +3.1%): the peak of the 2000 advertising boom. U.S. advertising spending grew "
+    "about 13% in 2000, the largest increase in 16 years, driven by heavy spending from dot-com companies, the "
+    "presidential election and the Sydney Olympics (September 2000). Analysts noted that these boosts were not "
+    "repeated in 2001. The index kept rising into early 2001 and then levelled off.",
+    "B. January 2020 (-2.3 points, -1.6%): the BLS PPI Detailed Report for January 2020 lists advertising agency "
+    "services among that month's price declines but gives no reason. January is when many agency fees and "
+    "contracts are reset, and the drop came before COVID-19 reached the U.S. The index then kept falling until "
+    "mid-2020 as the pandemic cut advertising budgets.",
+    "C. October 2021 to February 2022 (-3.4 points, then +13.0 points): BLS reorganised the product indexes "
+    "within this industry at this time. A new 'advertising agency services' index was started with September "
+    "2021 = 100, and several older sub-indexes on earlier bases end in 2021. A change in the components feeding "
+    "the industry index is a plausible reason for the one-month dip and rapid catch-up. The surge also coincided "
+    "with a record rebound in U.S. advertising (spending up about 22% in 2021, the strongest growth in decades) "
+    "and with economy-wide inflation in late 2021. The model treats the episode as a one-off level shift of "
+    "8.85 points plus a one-month dip of 3.62 points, so it does not affect the forecast growth rate.",
+])
+doc.add_heading("Correction to Earlier Steps", 2)
+doc.add_paragraph(
+    "Earlier steps suggested that the move to three decimal places from July 2021 indicated a change in how this "
+    "index is calculated. BLS documentation shows that this was a change in published precision for all PPI "
+    "indexes, starting with July 2021 data; published percent changes stayed at one decimal place and earlier "
+    "data were not revised. It is not evidence of a calculation change for this series. The modelling conclusions "
+    "are unaffected: the surge terms in the final model describe the October 2021 to February 2022 shift "
+    "whatever its cause.")
+doc.add_heading("Sources", 2)
+bullets([
+    "BLS, PPI to publish index values to 3 decimal places (2021): https://www.bls.gov/ppi/notices/2021/ppi-to-publish-interim-index-values-to-3-decimal-places.htm",
+    "BLS, PPI to publish interim index values to 3 decimal places (2022): https://www.bls.gov/ppi/notices/2022/ppi-to-publish-interim-index-values-to-3-decimal-places.htm",
+    "BLS, PPI Detailed Report, January 2020: https://blsmon1.bls.gov/ppi/detailed-report/ppi-detailed-report-january-2020.pdf",
+    "BLS, PPI Detailed Report, November 2021: https://www.bls.gov/ppi/detailed-report/ppi-detailed-report-november-2021.pdf",
+    "BLS data series, Advertising agency services (Sep 2021 = 100): https://data.bls.gov/timeseries/PCU5418105418104",
+    "FRED, Advertising agencies: advertising agency services: https://fred.stlouisfed.org/series/PCU5418105418104",
+    "FRED, PPI advertising series listing: https://fred.stlouisfed.org/tags/series?t=advertisement%3Bindustry%3Bppi",
+    "MediaPost, Ad spending up by 13.3% in 2000: https://www.mediapost.com/publications/article/10702/ad-spending-up-by-133-in-2000.html",
+    "News On 6 (AP), Ad spending to climb this year (Coen, 2000): https://www.newson6.com/story/5e36853b2f69d76f6209a942/ad-spending-to-climb-this-year",
+    "Chief Marketer, 2001 annual report: https://www.chiefmarketer.com/2001-annual-report-introduction-proceed-with-caution/",
+    "MediaPost, U.S. advertising, marketing spend up nearly 22% in 2021: https://www.mediapost.com/publications/article/370466/us-advertising-marketing-spend-up-nearly-22-in.html",
+    "Hollywood Reporter, Advertising record 2021 COVID rebound: https://www.hollywoodreporter.com/business/business-news/advertising-record-2021-covid-rebound-1234966706/",
 ])
 
 doc.save("PPI_Advertising_TimeSeries.docx")
